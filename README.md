@@ -22,3 +22,4 @@ The project is registered with repowiki (`~/src/repowiki`) through
 
 | Document | Date | Status | Decision |
 | --- | --- | --- | --- |
+| [tpt, a Go CLI for listing, reading and creating planning documents](docs/design/20261027_01_TPT_PLAN.md) | 2026-10-27 | Draft | A standard-library Go binary lists and filters plans, shows them and their exact amendment times, creates new plans with their README row, and checks documents and `AGENTS.md` read-only; amendments and status changes stay manual under the rules. Draft, for discussion; supersedes the rules repository's first tool plan. |
