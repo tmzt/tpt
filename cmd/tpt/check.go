@@ -30,6 +30,16 @@ func init() {
 		shape:   "check",
 		run:     runCheck,
 	}
+	commands["check-agents"] = &command{
+		summary: "check that AGENTS.md starts with the canonical rules text",
+		usage:   "tpt check-agents [--source PATH] [--diff] [--json]",
+		shape:   "check-agents",
+		flags: func(fs *flag.FlagSet) {
+			fs.String("source", "", "the rules text (default ~/src/rules/rules/CRITICAL_RULES.md, else ~/.claude/rules/CRITICAL_RULES.md)")
+			fs.Bool("diff", false, "add a unified diff of each differing section")
+		},
+		run: runCheckAgents,
+	}
 }
 
 type entryJSON struct {
@@ -158,4 +168,75 @@ func runCheck(a *app, _ *flag.FlagSet, args []string) error {
 		return envErr(err)
 	}
 	return a.report(r, nil)
+}
+
+// rulesSource is --source, else the canonical copy, else the installed one.
+func (a *app) rulesSource(flagValue string) (string, error) {
+	if flagValue != "" {
+		return a.abs(flagValue), nil
+	}
+	home := a.getenv("HOME")
+	if home == "" {
+		return "", envErr(errors.New("HOME is not set; give --source"))
+	}
+	for _, p := range []string{
+		filepath.Join(home, "src", "rules", "rules", "CRITICAL_RULES.md"),
+		filepath.Join(home, ".claude", "rules", "CRITICAL_RULES.md"),
+	} {
+		if _, err := os.Stat(p); err == nil {
+			return p, nil
+		}
+	}
+	return "", envErr(errors.New("no rules text in ~/src/rules/rules/ or ~/.claude/rules/; give --source"))
+}
+
+// tilde writes a path under HOME as ~/...
+func (a *app) tilde(p string) string {
+	if home := a.getenv("HOME"); home != "" && strings.HasPrefix(p, home+string(filepath.Separator)) {
+		return "~" + p[len(home):]
+	}
+	return p
+}
+
+func runCheckAgents(a *app, fs *flag.FlagSet, args []string) error {
+	if err := noArgs("check-agents", args); err != nil {
+		return err
+	}
+	withDiff := fs.Lookup("diff").Value.String() == "true"
+	given := fs.Lookup("source").Value.String()
+	src, err := a.rulesSource(given)
+	if err != nil {
+		return err
+	}
+	name := a.tilde(src)
+	if given != "" {
+		name = given
+	}
+	source, err := os.ReadFile(src)
+	if err != nil {
+		return envErr(err)
+	}
+	root, err := a.root()
+	if err != nil {
+		return err
+	}
+	agents, err := os.ReadFile(filepath.Join(root, "AGENTS.md"))
+	if errors.Is(err, os.ErrNotExist) {
+		r := &check.Report{Problems: []check.Problem{{Code: "AGENTS_MISSING", Severity: check.Error, File: "AGENTS.md", Message: "no AGENTS.md"}}}
+		return a.report(r, []sectionJSON{})
+	}
+	if err != nil {
+		return envErr(err)
+	}
+	r, states := check.Agents(string(source), string(agents), name, withDiff)
+	sections := []sectionJSON{}
+	for _, s := range states {
+		sj := sectionJSON{Heading: s.Heading, State: s.State}
+		if s.Diff != "" {
+			d := s.Diff
+			sj.Diff = &d
+		}
+		sections = append(sections, sj)
+	}
+	return a.report(r, sections)
 }

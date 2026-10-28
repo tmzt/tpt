@@ -1,0 +1,79 @@
+{
+  "errors": 2,
+  "ok": false,
+  "problems": [
+    {
+      "code": "AGENTS_MISMATCH",
+      "severity": "error",
+      "file": "AGENTS.md",
+      "line": null,
+      "message": "does not start with the rules text of rules/CRITICAL_RULES.md"
+    },
+    {
+      "code": "AGENTS_SECTION_DIFFERS",
+      "severity": "error",
+      "file": "AGENTS.md",
+      "line": 103,
+      "message": "section \"## CRITICAL RULE 2: DISCUSS BEFORE CHANGING A PLAN\" differs from rules/CRITICAL_RULES.md"
+    }
+  ],
+  "schema": 1,
+  "sections": [
+    {
+      "heading": "# Critical rules for tmeade / tmzt projects",
+      "state": "same",
+      "diff": null
+    },
+    {
+      "heading": "## Where these rules live",
+      "state": "same",
+      "diff": null
+    },
+    {
+      "heading": "## A project's `AGENTS.md`",
+      "state": "same",
+      "diff": null
+    },
+    {
+      "heading": "## CRITICAL RULE 0: THE CHANGES.MD PROTOCOL",
+      "state": "same",
+      "diff": null
+    },
+    {
+      "heading": "## CRITICAL RULE 1: SPECS AND PLANS",
+      "state": "same",
+      "diff": null
+    },
+    {
+      "heading": "## CRITICAL RULE 2: DISCUSS BEFORE CHANGING A PLAN",
+      "state": "differs",
+      "diff": "--- rules/CRITICAL_RULES.md\n+++ AGENTS.md\n@@ -1,6 +1,6 @@\n ## CRITICAL RULE 2: DISCUSS BEFORE CHANGING A PLAN\n \n-1. A change to a spec or plan is proposed to the owner first: what changes,\n+1. A change to a spec or plan is proposed to the owner first: what changes, (changed)\n    where and why. Nothing is written to the document until the owner agrees.\n 2. Refinements made during the discussion go into the proposal, not the file.\n    Once agreed, the whole change is written as **one** amendment, not a series\n"
+    },
+    {
+      "heading": "## CRITICAL RULE 3: COMMITS AND EVIDENCE",
+      "state": "same",
+      "diff": null
+    },
+    {
+      "heading": "## CRITICAL RULE 4: THE README AND ITS DECISION TABLE",
+      "state": "same",
+      "diff": null
+    },
+    {
+      "heading": "## CRITICAL RULE 5: VERSIONS AND TAGS",
+      "state": "same",
+      "diff": null
+    },
+    {
+      "heading": "## Repowiki",
+      "state": "same",
+      "diff": null
+    },
+    {
+      "heading": "## Voice agents",
+      "state": "same",
+      "diff": null
+    }
+  ],
+  "warnings": 0
+}

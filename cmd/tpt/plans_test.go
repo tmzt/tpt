@@ -389,7 +389,7 @@ func treeHash(t *testing.T, root string) string {
 }
 
 func TestCommandsChangeNothing(t *testing.T) {
-	base := copyProjects(t, "flankr")
+	base := copyProjects(t, "flankr", "rules")
 	root := filepath.Join(base, "flankr")
 	before := treeHash(t, base)
 	for _, args := range readOnlyCommands {

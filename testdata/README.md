@@ -7,7 +7,7 @@ each, so each is a work tree of its own.
 | Folder | Copied from | Commit | Files |
 | --- | --- | --- | --- |
 | `flankr/` | `~/src/flankr` | `062c15f` | `docs/design/`, `README.md`, `CHANGES.md` |
-| `rules/` | `~/src/rules` | `b5adcca` | `docs/design/`, `README.md`, `CHANGES.md` |
+| `rules/` | `~/src/rules` | `b5adcca` | `docs/design/`, `README.md`, `CHANGES.md`, `AGENTS.md`, `rules/CRITICAL_RULES.md` |
 | `tpt/` | this repository | `f23d5e3` | `docs/design/`, `README.md`, `CHANGES.md` |
 
 `rules/` and `tpt/` sit side by side, as `~/src/rules` and `~/src/tpt`
