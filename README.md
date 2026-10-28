@@ -12,7 +12,34 @@ following the rules; a later plan may let `tpt` make them.
 The rules themselves live in their canonical repository,
 `github.com/tmzt/rules` (`~/src/rules`).
 
-The read-only side is being built; see the decision table below.
+The read-only side is built; installing the rules link and the skill on a
+machine waits for the owner. See the decision table below.
+
+## Building
+
+```sh
+go install ./cmd/tpt        # into $(go env GOPATH)/bin, ~/go/bin by default
+```
+
+Go 1.26, standard library only. Before each commit: `gofmt -l .` prints
+nothing, `go vet ./...` and `go test ./...` pass (see `AGENTS.md`).
+
+## Usage
+
+```sh
+tpt plans list --status "in implementation"   # plans, oldest first
+tpt plans show query                          # front matter, headings, amendments
+tpt plans times 20261027_02                   # exact amendment timestamps
+tpt changes list --since -7d                  # CHANGES.md entries
+tpt check                                     # documents against the rules
+tpt check-agents --diff                       # AGENTS.md against the rules text
+tpt -C ~/src/flankr plans list                # another project, as with git -C
+tpt install [--skill] [--dry-run]             # link ~/.claude/rules, or the skill
+```
+
+Every command takes `--json`; `tpt help json` describes the shapes, and
+`tpt help <command>` its flags. `testdata/` holds the sample projects the
+tests read.
 
 ## Documentation
 
