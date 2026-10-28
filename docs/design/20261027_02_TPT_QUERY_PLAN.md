@@ -389,3 +389,26 @@ Steps 1 and 2 come first; 3 and 4 need 2; 5 and 6 come last.
    only that the file exists. Should Rule 1.3 instead say how a plan in
    another repository is named (for example `tpt:20261027_01_TPT_PLAN`),
    so it does not depend on the two checkouts sitting side by side?
+
+## Amendment — 2026-10-28 19:42 EDT: `-C <dir>` works as it does in git
+
+On the owner's instruction (2026-10-28): "use -C in tpt like it works in
+git". This replaces `-C <dir>` as one of the common flags in decision 9,
+and "From the working directory (or `-C <dir>`)" in decision 4.
+
+- `-C <dir>` is a global option, given before the subcommand, as in
+  `tpt -C ~/src/rules plans list` (git: `git -C <dir> log`). After the
+  subcommand it is a usage error (exit 2) naming the right place.
+- `tpt` behaves as if started in `<dir>`: it changes into it before doing
+  anything else, so the root is found from there (decision 4) and every
+  relative path among the later arguments (a `<name>` given as a path,
+  `--source`) is taken relative to it.
+- It may be repeated; each non-absolute `<dir>` is relative to the one
+  before (`tpt -C ~/src -C rules check` is `tpt -C ~/src/rules check`).
+  `-C ""` leaves the directory unchanged. A `<dir>` that does not exist
+  or is not a directory exits 4.
+- `--time-offset` and `--json` stay as decision 9 has them.
+
+Step 1 is extended: its **Done when:** also holds when tests show a
+repeated, relative `-C` composing as above, `-C ""` doing nothing, and
+`-C` after the subcommand exiting 2.
