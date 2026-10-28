@@ -9,3 +9,21 @@ Plan: [tpt queries, listing, reading and checking planning documents without cha
   per step. `-C` works as it does in git (its 19:42 EDT amendment).
 - Plan 03, the write side, stays `Draft`: nothing in it is built until the
   owner moves it to implementation.
+
+## 2026-10-28 19:59 EDT — plan 20261027_02, steps 1–6: small departures
+
+Plan: [tpt queries, listing, reading and checking planning documents without changing them](docs/design/20261027_02_TPT_QUERY_PLAN.md)
+
+- Decision 13, step 6: `tpt install --skill` links only the skill, not
+  the rules as well, so the skill can be installed while the rules link is
+  refused.
+- Decision 9 and the 19:42 EDT amendment: `--json` and `--time-offset`
+  are also accepted before the command, beside `-C`; a path argument
+  starting `~/` is taken from `HOME`.
+- Decision 5: a backtick fence whose info string holds a backtick (such as
+  a line starting ````` ``` `````) is inline code, not a fence, as in
+  CommonMark. Without this, plan 02's own amendments were not found.
+- Steps 5 and 6 are built and tested in a temporary `HOME`; running them
+  on this machine waits for the owner's go-ahead. This machine's
+  `~/.claude/rules/CRITICAL_RULES.md` is the rules text from before
+  `~/src/rules` `bf8466b`, so `tpt install` refuses it with the diff.
