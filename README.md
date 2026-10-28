@@ -4,14 +4,15 @@
 planning documents kept under tmeade's (GitHub: tmzt) critical rules: specs
 and plans in `docs/design/`, their amendments, and the README's decision
 table. It lists and filters plans, shows a plan and its exact amendment
-times, creates new plans, and checks a project's documents and `AGENTS.md`
-against the rules. Every other change to a plan is made by hand, following
-the rules.
+times and those of `CHANGES.md`, and checks a project's documents and
+`AGENTS.md` against the rules, without changing any of them. New plans,
+amendments, status changes and `CHANGES.md` entries are made by hand,
+following the rules; a later plan may let `tpt` make them.
 
 The rules themselves live in their canonical repository,
 `github.com/tmzt/rules` (`~/src/rules`).
 
-The tool is planned, not built; see the decision table below.
+The read-only side is being built; see the decision table below.
 
 ## Documentation
 
