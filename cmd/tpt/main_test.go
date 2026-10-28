@@ -26,6 +26,12 @@ func testLocal(t *testing.T) *time.Location {
 // output.
 func tpt(t *testing.T, dir string, args ...string) (int, string, string) {
 	t.Helper()
+	return tptHome(t, dir, filepath.Join(dir, "home-unused"), args...)
+}
+
+// tptHome is tpt with HOME set to home.
+func tptHome(t *testing.T, dir, home string, args ...string) (int, string, string) {
+	t.Helper()
 	var out, errb bytes.Buffer
 	code := run(args, env{
 		stdout: &out,
@@ -34,7 +40,7 @@ func tpt(t *testing.T, dir string, args ...string) (int, string, string) {
 		local:  testLocal(t),
 		getenv: func(k string) string {
 			if k == "HOME" {
-				return filepath.Join(dir, "home-unused")
+				return home
 			}
 			return ""
 		},
