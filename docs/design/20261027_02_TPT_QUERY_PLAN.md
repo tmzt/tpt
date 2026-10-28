@@ -1,7 +1,7 @@
 ---
 title: tpt queries, listing, reading and checking planning documents without changing them
 date: 2026-10-27
-status: Draft
+status: In implementation
 covers:
   - "`tpt`, a Go command-line tool, standard library only, run from any
     directory inside a project's git work tree"
@@ -412,3 +412,10 @@ and "From the working directory (or `-C <dir>`)" in decision 4.
 Step 1 is extended: its **Done when:** also holds when tests show a
 repeated, relative `-C` composing as above, `-C ""` doing nothing, and
 `-C` after the subcommand exiting 2.
+
+## Amendment — 2026-10-28 19:47 EDT: status: In implementation; implementation started, the document is now immutable
+
+Approved by the owner on 2026-10-28 ("approve and implement query side
+only"). Step 1 is implemented in the commit that adds this amendment. From
+here this document changes only on the owner's explicit instruction
+(Rule 1.5); departures are recorded in `CHANGES.md` (Rule 1.7).
