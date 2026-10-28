@@ -46,6 +46,19 @@ plans times
    "times": [{"index": 1, "line": 190, "timestamp": "2026-10-27 12:33 EDT",
               "subject": "..."}]}
 
+changes list
+  {"schema": 1, "entries": [{"line": 12, "timestamp": "2026-10-27 12:56 EDT",
+   "time": "2026-10-27T12:56:00-04:00" | null, "subject": "...",
+   "plans": ["docs/design/..."]}]}
+
+check, check-agents (exit 1 when "errors" is not 0)
+  {"schema": 1, "ok": true, "errors": 0, "warnings": 0,
+   "problems": [{"code": "README_STATUS", "severity": "error" | "warning",
+                 "file": "README.md", "line": 37 | null, "message": "..."}],
+   "sections": [{"heading": "## CRITICAL RULE 0: ...",
+                 "state": "same" | "differs" | "missing",
+                 "diff": "..." | null}]}          (sections: check-agents only)
+
 version
   {"schema": 1, "version": "(devel)", "revision": "<hash>" | null,
    "modified": false}
