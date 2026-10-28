@@ -101,3 +101,51 @@ func TestInstallSourceMustExist(t *testing.T) {
 		t.Fatalf("exit %d", code)
 	}
 }
+
+func TestInstallSkill(t *testing.T) {
+	home := t.TempDir()
+	repoRoot, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	code, out, _ := tptHome(t, repoRoot, home, "install", "--skill")
+	if code != 0 || !strings.Contains(out, "linked to") {
+		t.Fatalf("exit %d: %s", code, out)
+	}
+	if linkOf(t, filepath.Join(home, ".claude", "skills", "tpt")) != filepath.Join(repoRoot, "skills", "tpt") {
+		t.Fatal("skill not linked")
+	}
+	if _, err := os.Lstat(installed(home)); err == nil {
+		t.Fatal("--skill also linked the rules")
+	}
+	// Outside tpt's repository it is refused.
+	other := filepath.Join(copyProjects(t, "rules"), "rules")
+	if code, _, _ := tptHome(t, other, home, "install", "--skill"); code != exitEnv {
+		t.Fatalf("outside tpt: exit %d", code)
+	}
+}
+
+func TestSkillNamesOnlyRealCommands(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("..", "..", "skills", "tpt", "SKILL.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		for _, field := range strings.Split(line, "`") {
+			if !strings.HasPrefix(field, "tpt ") {
+				continue
+			}
+			words := strings.Fields(field)[1:]
+			for len(words) > 0 && strings.HasPrefix(words[0], "-") {
+				words = words[2:] // -C <dir>
+			}
+			name := words[0]
+			if groups[name] && len(words) > 1 {
+				name += " " + words[1]
+			}
+			if _, ok := commands[name]; !ok {
+				t.Errorf("SKILL.md names %q, which is not a command", field)
+			}
+		}
+	}
+}

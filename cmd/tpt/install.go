@@ -4,6 +4,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"os"
 	"path/filepath"
 
 	"github.com/tmzt/tpt/internal/install"
@@ -11,10 +12,11 @@ import (
 
 func init() {
 	commands["install"] = &command{
-		summary: "link ~/.claude/rules/CRITICAL_RULES.md to the canonical rules",
-		usage:   "tpt install [--source PATH] [--dry-run]",
+		summary: "link ~/.claude/rules/CRITICAL_RULES.md to the canonical rules, or with --skill the skill",
+		usage:   "tpt install [--source PATH] [--dry-run] | tpt install --skill [--dry-run]",
 		flags: func(fs *flag.FlagSet) {
 			fs.String("source", "", "the rules text to link to (default ~/src/rules/rules/CRITICAL_RULES.md)")
+			fs.Bool("skill", false, "link ~/.claude/skills/tpt to this repository's skills/tpt instead")
 			fs.Bool("dry-run", false, "print what would be done, change nothing")
 		},
 		run: runInstall,
@@ -36,6 +38,20 @@ func runInstall(a *app, fs *flag.FlagSet, args []string) error {
 	}
 	links := []struct{ target, source string }{
 		{filepath.Join(home, ".claude", "rules", "CRITICAL_RULES.md"), source},
+	}
+	if fs.Lookup("skill").Value.String() == "true" {
+		root, err := a.root()
+		if err != nil {
+			return err
+		}
+		skill := filepath.Join(root, "skills", "tpt")
+		for _, p := range []string{filepath.Join(skill, "SKILL.md"), filepath.Join(root, "cmd", "tpt")} {
+			if _, err := os.Stat(p); err != nil {
+				return envErr(fmt.Errorf("--skill runs from tpt's own repository: %v", err))
+			}
+		}
+		links = links[:0]
+		links = append(links, struct{ target, source string }{filepath.Join(home, ".claude", "skills", "tpt"), skill})
 	}
 	refused := false
 	for _, l := range links {
