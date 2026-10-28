@@ -12,6 +12,40 @@ error (any command, with the exit code)
   codes: USAGE, UNKNOWN_COMMAND, NO_MATCH, AMBIGUOUS, PARSE,
   NO_WORK_TREE, ENVIRONMENT
 
+plan (an item of plans list, and "plan" in plans show)
+  {"file": "docs/design/20261027_05_PLANNING_FOLLOWUPS_PLAN.md",
+   "base": "20261027_05_PLANNING_FOLLOWUPS_PLAN",
+   "date_from_name": "2026-10-27", "nn": 5,
+   "name": "PLANNING_FOLLOWUPS_PLAN", "kind": "plan" | "spec",
+   "title": "...", "date": "2026-10-27",
+   "status": "Retired (by 20261022_01_X_PLAN)", "status_base": "Retired",
+   "status_by": {"ref": "20261022_01_X_PLAN",
+                 "file": "docs/design/20261022_01_X_PLAN.md",
+                 "external": false, "exists": true} | null,
+   "covers": [], "sources": [], "related": [], "living_sections": [],
+   "extra": {"<unknown key>": "..." | []},
+   "headings": [{"line": 58, "text": "1. Goal"}],      (show only)
+   "body": "..." | null,                (show only; text with --body)
+   "amendments": [{"index": 1, "line": 190,
+     "timestamp": "2026-10-27 12:33 EDT",
+     "time": "2026-10-27T12:33:00-04:00" | null,    (null: unknown zone)
+     "subject": "...", "living_section": "L3" | null,
+     "body": "..." | null}],                         (text with --body)
+   "last_amendment": "2026-10-27 12:37 EDT" | null,
+   "readme": {"row": 37, "status": "Draft", "decision": "..."} | null,
+   "error": {"code": "FM_PARSE", "line": 4, "message": "..."} | null}
+  status_by.file is relative to the root, starting ../ when external.
+
+plans list
+  {"schema": 1, "root": "/abs/root", "today": "2026-10-27",
+   "plans": [<plan>, ...]}
+plans show
+  {"schema": 1, "plan": <plan>}
+plans times
+  {"schema": 1, "file": "docs/design/...", "date": "2026-10-27",
+   "times": [{"index": 1, "line": 190, "timestamp": "2026-10-27 12:33 EDT",
+              "subject": "..."}]}
+
 version
   {"schema": 1, "version": "(devel)", "revision": "<hash>" | null,
    "modified": false}

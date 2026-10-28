@@ -1,0 +1,178 @@
+{
+  "plans": [
+    {
+      "file": "docs/design/20261027_01_TPT_PLAN.md",
+      "base": "20261027_01_TPT_PLAN",
+      "date_from_name": "2026-10-27",
+      "nn": 1,
+      "name": "TPT_PLAN",
+      "kind": "plan",
+      "title": "tpt, a Go CLI for listing, reading and creating planning documents",
+      "date": "2026-10-27",
+      "status": "Superseded (by 20261027_02_TPT_QUERY_PLAN)",
+      "status_base": "Superseded",
+      "status_by": {
+        "ref": "20261027_02_TPT_QUERY_PLAN",
+        "file": "docs/design/20261027_02_TPT_QUERY_PLAN.md",
+        "external": false,
+        "exists": true
+      },
+      "covers": [
+        "`tpt`, a Go command-line tool, standard library only, run from any directory inside a project's git work tree",
+        "Reading plans and specs in `docs/design/` (Rule 1): `tpt plans list` with filters, `tpt plans show`, `tpt plans times`",
+        "Creating a plan: `tpt plans new`, with its README row (Rule 4.3)",
+        "Read-only checks: `tpt check` (README table, names, statuses, timestamp order) and `tpt check-agents` (a project's `AGENTS.md` against the canonical rules)",
+        "`--json` output, its shapes described here and in `tpt help json`",
+        "The day used for `today`: local time, or `--time-offset`",
+        "`tpt install`: `~/.claude/rules/CRITICAL_RULES.md` as a symlink to the canonical copy, and the skill",
+        "A Claude Code skill, `skills/tpt/SKILL.md`",
+        "Not covered: amending a plan, changing its status, or adding a `CHANGES.md` entry (agents do these by hand, following the rules); running `git`; flankr calling the tool (flankr's own later plan)"
+      ],
+      "sources": [
+        "`~/src/rules` plan `docs/design/20261027_01_PLANS_TOOL_PLAN.md` (Draft, superseded by this plan): the tool's first design, as `rules` in that repository, with write commands for amendments, status changes and `CHANGES.md` entries",
+        "Owner (2026-10-27), on that plan: the tool is `tpt`, tmzt's planning tool, public on GitHub under tmzt; the rules are language-agnostic so every `AGENTS.md` can start with them exactly; the JSON shapes are described in the plan and the CLI help, not a separate spec; \"the main usage will be to list and filter plans, agents will still make changes via the CRITICAL RULES ... new makes sense, detailed transaction changes probably don't\"; local time unless configured with `--time-offset`; the `rules` repository is the canonical location for the rules, and `tpt` moves to its own project",
+        "`~/src/rules` at `bf8466b`: `rules/CRITICAL_RULES.md`, the rules this tool reads by (Rules 0, 1, 3.6 and 4)",
+        "flankr's `docs/design/` at `35ab194` (34 plans): front-matter list items as plain or double-quoted scalars continued on lines indented further; `status: Retired (by 20261022_01_ORCHESTRATION_DAEMON_PLAN)` with a bare name; amendment headings `## Amendment — YYYY-MM-DD HH:MM TZ: subject`; living sections named in amendment subjects (\"(living section L3)\"); plans added after 20:00 EDT dated by the local day, not the UTC day",
+        "`go version`: go1.26.1 darwin/arm64"
+      ],
+      "related": [
+        "~/src/rules/rules/CRITICAL_RULES.md (the canonical rules)",
+        "AGENTS.md (this project's rules text and Go gates)",
+        "A later flankr plan: a configured-tools hook through which flankr's general agent may call `tpt ... --json`"
+      ],
+      "living_sections": [],
+      "extra": {},
+      "amendments": [
+        {
+          "index": 1,
+          "line": 367,
+          "timestamp": "2026-10-28 19:42 EDT",
+          "time": "2026-10-28T19:42:00-04:00",
+          "subject": "status: Superseded (by 20261027_02_TPT_QUERY_PLAN)",
+          "living_section": null,
+          "body": null
+        }
+      ],
+      "last_amendment": "2026-10-28 19:42 EDT",
+      "readme": {
+        "row": 26,
+        "status": "Superseded (by [tpt queries, listing, reading and checking planning documents without changing them](docs/design/20261027_02_TPT_QUERY_PLAN.md))",
+        "decision": "A standard-library Go binary lists and filters plans, shows them and their exact amendment times, creates new plans with their README row, and checks documents and `AGENTS.md` read-only; amendments and status changes stay manual under the rules. Superseded before implementation: split into the read-only query plan and the transactions plan, which takes `tpt plans new`."
+      },
+      "error": null
+    },
+    {
+      "file": "docs/design/20261027_02_TPT_QUERY_PLAN.md",
+      "base": "20261027_02_TPT_QUERY_PLAN",
+      "date_from_name": "2026-10-27",
+      "nn": 2,
+      "name": "TPT_QUERY_PLAN",
+      "kind": "plan",
+      "title": "tpt queries, listing, reading and checking planning documents without changing them",
+      "date": "2026-10-27",
+      "status": "In implementation",
+      "status_base": "In implementation",
+      "status_by": null,
+      "covers": [
+        "`tpt`, a Go command-line tool, standard library only, run from any directory inside a project's git work tree",
+        "The read-only side: `tpt plans list` with filters, `tpt plans show`, `tpt plans times`, `tpt changes list`, `tpt check`, `tpt check-agents`, `tpt help [json]`, `tpt version`",
+        "Status references that point into another repository, as `~/src/rules` writes `Superseded (by ../tpt/docs/design/...)`",
+        "`--json` output, its shapes described here and in `tpt help json`",
+        "The day used for `today`: local time, or `--time-offset`",
+        "`tpt install`: `~/.claude/rules/CRITICAL_RULES.md` as a symlink to the canonical copy, and the skill; it writes only under `~/.claude`",
+        "A Claude Code skill, `skills/tpt/SKILL.md`, for the commands above",
+        "Not covered: any command that writes a planning document, the README or `CHANGES.md` (`tpt plans new`, `amend`, `status`, `changes add`: plan `20261027_03_TPT_TRANSACTIONS_PLAN`); running `git`; flankr calling the tool (flankr's own later plan)"
+      ],
+      "sources": [
+        "Plan `20261027_01_TPT_PLAN` (Draft): this plan carries forward everything in it except `tpt plans new`, which moves to plan `20261027_03_TPT_TRANSACTIONS_PLAN`",
+        "`~/src/rules` plan `docs/design/20261027_01_PLANS_TOOL_PLAN.md` (Superseded): `changes list` (its decision 9) and the named check codes (its decision 10), dropped by plan 01 and restored here",
+        "Owner (2026-10-27): \"review the current plans taken from ~/src/rules related to this tool, adapt and split into the read-only/query side and the future transaction plans\"; earlier, on the rules plan: \"the main usage will be to list and filter plans\"",
+        "`~/src/rules` at `8ed8912`: plan 01's front matter `status: Superseded (by ../tpt/docs/design/20261027_01_TPT_PLAN.md)` and its README Status cell `Superseded (by [<title>](../tpt/docs/design/20261027_01_TPT_PLAN.md))`, a reference outside the repository's root, relative to it",
+        "`~/src/rules` at `8ed8912`: `rules/CRITICAL_RULES.md`, the rules this tool reads by (Rules 0, 1, 3.6 and 4)",
+        "flankr's `docs/design/` at `35ab194` (34 plans): front-matter list items as plain or double-quoted scalars continued on lines indented further; `status: Retired (by 20261022_01_ORCHESTRATION_DAEMON_PLAN)` with a bare name; amendment headings `## Amendment — YYYY-MM-DD HH:MM TZ: subject`; living sections named in amendment subjects (\"(living section L3)\"); plans added after 20:00 EDT dated by the local day, not the UTC day",
+        "`go version`: go1.26.1 darwin/arm64"
+      ],
+      "related": [
+        "docs/design/20261027_01_TPT_PLAN.md (the plan this one and plan 03 split)",
+        "docs/design/20261027_03_TPT_TRANSACTIONS_PLAN.md (the write side; depends on this plan's parsing, naming, checks and JSON)",
+        "~/src/rules/rules/CRITICAL_RULES.md (the canonical rules)",
+        "AGENTS.md (this project's rules text and Go gates)",
+        "A later flankr plan: a configured-tools hook through which flankr's general agent may call `tpt ... --json`"
+      ],
+      "living_sections": [],
+      "extra": {},
+      "amendments": [
+        {
+          "index": 1,
+          "line": 393,
+          "timestamp": "2026-10-28 19:42 EDT",
+          "time": "2026-10-28T19:42:00-04:00",
+          "subject": "`-C <dir>` works as it does in git",
+          "living_section": null,
+          "body": null
+        },
+        {
+          "index": 2,
+          "line": 416,
+          "timestamp": "2026-10-28 19:47 EDT",
+          "time": "2026-10-28T19:47:00-04:00",
+          "subject": "status: In implementation; implementation started, the document is now immutable",
+          "living_section": null,
+          "body": null
+        }
+      ],
+      "last_amendment": "2026-10-28 19:47 EDT",
+      "readme": {
+        "row": 27,
+        "status": "In implementation",
+        "decision": "The read-only side of plan 01: `tpt plans list|show|times`, `tpt changes list`, `tpt check` with named codes, `tpt check-agents`, `install` and the skill, never writing inside a project, with status references that point into another repository. In implementation, approved by the owner on 2026-10-28."
+      },
+      "error": null
+    },
+    {
+      "file": "docs/design/20261027_03_TPT_TRANSACTIONS_PLAN.md",
+      "base": "20261027_03_TPT_TRANSACTIONS_PLAN",
+      "date_from_name": "2026-10-27",
+      "nn": 3,
+      "name": "TPT_TRANSACTIONS_PLAN",
+      "kind": "plan",
+      "title": "tpt transactions, writing new plans, amendments, status changes and CHANGES.md entries as the rules allow",
+      "date": "2026-10-27",
+      "status": "Draft",
+      "status_base": "Draft",
+      "status_by": null,
+      "covers": [
+        "The write side of `tpt`: `tpt plans new`, `tpt plans amend`, `tpt plans status` and `tpt changes add`",
+        "The transaction every write goes through: read, prepare, verify the rules' invariants and the checks, confirm nothing changed on disk, write atomically, roll back on failure; `--dry-run` shows the diff",
+        "Written timestamps from the system clock, and refusing a clock behind the file's last timestamp",
+        "The guards the tool can enforce: the status transition table, frozen plans outside living sections, commits named for `Implemented` and `Retired`, a plan named by every `CHANGES.md` entry",
+        "Extending the skill to the write commands",
+        "Not covered: anything read-only (plan `20261027_02_TPT_QUERY_PLAN`, which this plan depends on); running `git`; editing a document's body or an earlier amendment, which no command does"
+      ],
+      "sources": [
+        "Plan `20261027_01_TPT_PLAN` (Draft): `tpt plans new` (its decision 8 and step 3), carried forward here",
+        "`~/src/rules` plan `docs/design/20261027_01_PLANS_TOOL_PLAN.md` (Superseded): `amend`, `status`, `changes add`, the write checks, the two-file write with restore, `CLOCK_BEHIND` and the transition table (its decisions 7–9 and 13, steps 4 and 5), dropped by plan 01 and carried forward here",
+        "Owner (2026-10-27): \"review the current plans taken from ~/src/rules related to this tool, adapt and split into the read-only/query side and the future transaction plans\"; earlier, on the rules plan: \"agents will still make changes via the CRITICAL RULES ... new makes sense, detailed transaction changes probably don't\"",
+        "`~/src/rules` at `8ed8912`: `rules/CRITICAL_RULES.md`, Rules 0, 1.3–1.7, 2, 3.2 and 4.3, which define what each write may change"
+      ],
+      "related": [
+        "docs/design/20261027_01_TPT_PLAN.md (the plan this one and plan 02 split)",
+        "docs/design/20261027_02_TPT_QUERY_PLAN.md (parsing, naming, status references, checks, JSON and exit codes this plan builds on)",
+        "~/src/rules/rules/CRITICAL_RULES.md (the canonical rules)"
+      ],
+      "living_sections": [],
+      "extra": {},
+      "amendments": [],
+      "last_amendment": null,
+      "readme": {
+        "row": 28,
+        "status": "Draft",
+        "decision": "The write side, after plan 02: `new`, `amend`, `status` and `changes add`, each one checked transaction (invariants, no new `tpt check` problems, unchanged on disk, atomic write with rollback, `--dry-run`), stamped from the clock, with the transition table and frozen-plan guard. Draft, future work for the owner to decide on."
+      },
+      "error": null
+    }
+  ],
+  "root": "<root>",
+  "schema": 1,
+  "today": "2026-10-27"
+}

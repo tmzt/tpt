@@ -1,0 +1,19 @@
+{
+  "date": "2026-10-27",
+  "file": "docs/design/20261027_02_TPT_QUERY_PLAN.md",
+  "schema": 1,
+  "times": [
+    {
+      "index": 1,
+      "line": 393,
+      "timestamp": "2026-10-28 19:42 EDT",
+      "subject": "`-C <dir>` works as it does in git"
+    },
+    {
+      "index": 2,
+      "line": 416,
+      "timestamp": "2026-10-28 19:47 EDT",
+      "subject": "status: In implementation; implementation started, the document is now immutable"
+    }
+  ]
+}
