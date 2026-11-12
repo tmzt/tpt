@@ -9,8 +9,10 @@ times and those of `CHANGES.md`, and checks a project's documents and
 amendments, status changes and `CHANGES.md` entries are made by hand,
 following the rules; a later plan may let `tpt` make them.
 
-The rules themselves live in their canonical repository,
-`github.com/tmzt/rules` (`~/src/rules`).
+The rules themselves are published at
+<https://github.com/tmzt/rules> (checked out at `~/src/rules`), dedicated
+to the public domain under CC0 1.0, or available under the MIT License
+where CC0 is not accepted (`CC0-1.0 OR MIT`).
 
 The read-only side is built; installing the rules link and the skill on a
 machine waits for the owner. See the decision table below.
@@ -45,6 +47,26 @@ tests read.
 
 The project is registered with repowiki (`~/src/repowiki`) through
 [`repowiki.toml`](repowiki.toml).
+
+## License
+
+Licensed under either of
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or
+  <http://www.apache.org/licenses/LICENSE-2.0>)
+- MIT license ([LICENSE-MIT](LICENSE-MIT) or <http://opensource.org/licenses/MIT>)
+
+at your option.
+
+The sample projects under `testdata/` are copies of other repositories'
+documents (see [`testdata/README.md`](testdata/README.md)) and keep their
+own terms: `testdata/rules/` is `CC0-1.0 OR MIT`, as its source is.
+
+### Contribution
+
+Unless you explicitly state otherwise, any contribution intentionally submitted
+for inclusion in the work by you, as defined in the Apache-2.0 license, shall be
+dual licensed as above, without any additional terms or conditions.
 
 ## Architectural decisions
 
