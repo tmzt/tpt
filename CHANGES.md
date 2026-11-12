@@ -27,3 +27,26 @@ Plan: [tpt queries, listing, reading and checking planning documents without cha
   on this machine waits for the owner's go-ahead. This machine's
   `~/.claude/rules/CRITICAL_RULES.md` is the rules text from before
   `~/src/rules` `bf8466b`, so `tpt install` refuses it with the diff.
+
+## 2026-11-12 13:43 EST — Claude configuration problems are warnings; `--strict` makes warnings fail
+
+Plan: [tpt queries, listing, reading and checking planning documents without changing them](docs/design/20261027_02_TPT_QUERY_PLAN.md)
+
+A departure from decisions 11, 13 and 14, on the owner's instruction
+(2026-11-12): "convert the Claude warnings to warnings instead (your Claude
+configuration is not using the current rules, etc.)", then "add --strict
+to make the warnings yield an exit code".
+
+- `tpt check` and `tpt check-agents` add warnings about the Claude
+  configuration, only when `~/src/rules/rules/CRITICAL_RULES.md` exists:
+  `CLAUDE_RULES_STALE` (`~/.claude/rules/CRITICAL_RULES.md` differs from
+  it: the Claude configuration is not using the current rules),
+  `CLAUDE_RULES_COPY` (identical, but a copy, not a link),
+  `CLAUDE_RULES_MISSING` and `CLAUDE_SKILL_MISSING`
+  (`~/.claude/skills/tpt`).
+- `tpt check-agents` warns `CLAUDE_RULES_FALLBACK` when, with no
+  `--source` and no `~/src/rules`, it reads the `~/.claude` copy.
+- `tpt install` no longer refuses with exit 1: a target it will not
+  replace is a warning, with the diff, nothing changed, exit 0.
+- `--strict` on `check`, `check-agents` and `install` makes any
+  warning exit 1; with `--json`, `ok` is then false.
