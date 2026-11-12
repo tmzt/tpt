@@ -3,7 +3,12 @@
 These rules apply to **every project created by tmeade (GitHub: tmzt)**:
 the repositories under `~/src/` that are his own, and any new project
 started for him. They do not apply to third-party repositories, forks of
-other people's work, or upstream code vendored into a project.
+other people's work, or upstream code vendored into a project. Their
+canonical copy is `rules/CRITICAL_RULES.md` in `~/src/rules` on the Mac
+mini (`timothys-mac-mini-1` on Tailscale), published at
+`github.com/tmzt/rules`. A `~/src/rules` on any other machine is not the
+canonical copy; every other copy, this one included if it is elsewhere, is
+derived from it (see "Where these rules live").
 
 ## Where these rules live
 
