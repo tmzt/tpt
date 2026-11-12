@@ -33,14 +33,16 @@ tpt plans list --status "in implementation"   # plans, oldest first
 tpt plans show query                          # front matter, headings, amendments
 tpt plans times 20261027_02                   # exact amendment timestamps
 tpt changes list --since -7d                  # CHANGES.md entries
-tpt check                                     # documents against the rules
+tpt check [--strict]                          # documents against the rules
 tpt check-agents --diff                       # AGENTS.md against the rules text
 tpt -C ~/src/flankr plans list                # another project, as with git -C
 tpt install [--skill] [--dry-run]             # link ~/.claude/rules, or the skill
 ```
 
 Every command takes `--json`; `tpt help json` describes the shapes, and
-`tpt help <command>` its flags. `testdata/` holds the sample projects the
+`tpt help <command>` its flags. `check` and `check-agents` also warn
+when this machine's Claude configuration is not using the current rules
+or lacks the skill; warnings exit 0 unless `--strict` is given. `testdata/` holds the sample projects the
 tests read.
 
 ## Documentation
