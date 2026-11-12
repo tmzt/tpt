@@ -28,7 +28,7 @@ type Result struct {
 	Target  string
 	Source  string
 	Aside   string // with Renamed, where the old target went
-	Reason  string // with Refused, why
+	Reason  string // with Refused, what the target is instead, after "is"
 	Diff    string // with Refused, how the target differs from the source
 }
 
@@ -81,12 +81,12 @@ func Link(target, source string, dryRun bool) (Result, error) {
 		return r, err
 	}
 	if !same {
-		r.Outcome, r.Reason, r.Diff = Refused, "differs from the source", d
+		r.Outcome, r.Reason, r.Diff = Refused, "different from the source", d
 		return r, nil
 	}
 	r.Aside = target + BackupSuffix
 	if _, err := os.Lstat(r.Aside); err == nil {
-		r.Outcome, r.Reason = Refused, r.Aside+" already exists"
+		r.Outcome, r.Reason = Refused, "identical to the source, but "+filepath.Base(r.Aside)+" is in the way"
 		return r, nil
 	}
 	r.Outcome = Renamed

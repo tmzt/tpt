@@ -22,7 +22,7 @@ import (
 // Exit codes (plan 20261027_02, decision 14).
 const (
 	exitOK      = 0
-	exitProblem = 1 // checks found errors, or a refused install
+	exitProblem = 1 // checks found errors, or with --strict warnings
 	exitUsage   = 2 // usage, no match, or an ambiguous <name>
 	exitParse   = 3 // a document could not be parsed
 	exitEnv     = 4 // environment: no work tree, a file not readable
@@ -65,6 +65,7 @@ type app struct {
 	json     bool
 	offset   string
 	rootPath string
+	strict   bool // --strict: warnings exit 1
 }
 
 func main() {

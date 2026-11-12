@@ -51,7 +51,8 @@ changes list
    "time": "2026-10-27T12:56:00-04:00" | null, "subject": "...",
    "plans": ["docs/design/..."]}]}
 
-check, check-agents (exit 1 when "errors" is not 0)
+check, check-agents (exit 1 when "errors" is not 0, or with --strict
+  "warnings"; "ok" is false exactly then)
   {"schema": 1, "ok": true, "errors": 0, "warnings": 0,
    "problems": [{"code": "README_STATUS", "severity": "error" | "warning",
                  "file": "README.md", "line": 37 | null, "message": "..."}],

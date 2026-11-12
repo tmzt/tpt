@@ -44,10 +44,16 @@ Never recall an amendment or `CHANGES.md` time from memory:
   It reports names, front matter, statuses and their `(by …)` references,
   amendment order, the README table against the plans, and `CHANGES.md`
   order. Exit 1 means errors; fix those you introduced, and report the
-  others to the owner rather than fixing them unasked.
+  others to the owner rather than fixing them unasked. Warnings exit 0;
+  `--strict` makes them exit 1.
 - `tpt check-agents` checks that `AGENTS.md` starts with the canonical
   rules text, `~/src/rules/rules/CRITICAL_RULES.md`; `--diff` shows how
   each differing section differs.
+- Both also warn when this machine's Claude configuration is not using
+  the current rules (`CLAUDE_RULES_STALE`, `CLAUDE_RULES_COPY`,
+  `CLAUDE_RULES_MISSING`) or has no tpt skill (`CLAUDE_SKILL_MISSING`).
+  Mention these to the owner; `tpt install` fixes them only with the
+  owner's go-ahead.
 
 ## Writing stays by hand
 
@@ -59,6 +65,6 @@ Never recall an amendment or `CHANGES.md` time from memory:
 
 ## Exit codes
 
-0 ok; 1 problems found (or a refused install); 2 usage, no match or an
-ambiguous name; 3 a document could not be parsed; 4 environment (not in a
-work tree, a file not readable).
+0 ok, warnings included; 1 errors found, or with `--strict` warnings; 2
+usage, no match or an ambiguous name; 3 a document could not be parsed; 4
+environment (not in a work tree, a file not readable).

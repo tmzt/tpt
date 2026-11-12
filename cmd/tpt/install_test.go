@@ -87,11 +87,33 @@ func TestInstallRefusesDifferingFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	code, out, _ := tptHome(t, home, home, "install")
-	if code != exitProblem || !strings.Contains(out, "refused, differs") || !strings.Contains(out, "-two\n+an older two\n") {
+	if code != 0 || !strings.Contains(out, "warning: your Claude configuration is not using the current rules: ~/.claude/rules/CRITICAL_RULES.md is different from") ||
+		!strings.Contains(out, "-two\n+an older two\n") {
 		t.Fatalf("exit %d: %s", code, out)
+	}
+	// --strict turns the warning into exit 1.
+	if code, out, _ = tptHome(t, home, home, "install", "--strict"); code != exitProblem || !strings.Contains(out, "warning: ") {
+		t.Fatalf("--strict: exit %d: %s", code, out)
 	}
 	if data, _ := os.ReadFile(installed(home)); string(data) != "# rules\n\none\nan older two\n" {
 		t.Fatal("the differing file was changed")
+	}
+}
+
+func TestInstallWarnsWhenAsideIsInTheWay(t *testing.T) {
+	home, canonical := installHome(t)
+	data, _ := os.ReadFile(canonical)
+	if err := os.MkdirAll(filepath.Dir(installed(home)), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range []string{installed(home), installed(home) + ".pre-install"} {
+		if err := os.WriteFile(p, data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	code, out, _ := tptHome(t, home, home, "install")
+	if code != 0 || !strings.Contains(out, "warning: not linked: ") || !strings.Contains(out, "CRITICAL_RULES.md.pre-install is in the way") {
+		t.Fatalf("exit %d: %s", code, out)
 	}
 }
 

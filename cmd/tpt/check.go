@@ -26,20 +26,37 @@ func init() {
 	}
 	commands["check"] = &command{
 		summary: "check docs/design/, the README table and CHANGES.md against the rules",
-		usage:   "tpt check [--json]",
+		usage:   "tpt check [--strict] [--json]",
 		shape:   "check",
+		flags:   strictFlag,
 		run:     runCheck,
 	}
 	commands["check-agents"] = &command{
 		summary: "check that AGENTS.md starts with the canonical rules text",
-		usage:   "tpt check-agents [--source PATH] [--diff] [--json]",
+		usage:   "tpt check-agents [--source PATH] [--diff] [--strict] [--json]",
 		shape:   "check-agents",
 		flags: func(fs *flag.FlagSet) {
 			fs.String("source", "", "the rules text (default ~/src/rules/rules/CRITICAL_RULES.md, else ~/.claude/rules/CRITICAL_RULES.md)")
 			fs.Bool("diff", false, "add a unified diff of each differing section")
+			strictFlag(fs)
 		},
 		run: runCheckAgents,
 	}
+}
+
+// strictFlag adds --strict, which makes warnings exit 1.
+func strictFlag(fs *flag.FlagSet) {
+	fs.Bool("strict", false, "exit 1 on warnings too")
+}
+
+// setStrict reads --strict into a.strict.
+func (a *app) setStrict(fs *flag.FlagSet) {
+	a.strict = fs.Lookup("strict").Value.String() == "true"
+}
+
+// claude adds the Claude configuration warnings to r.
+func (a *app) claude(r *check.Report) {
+	r.Merge(check.Claude(a.getenv("HOME")))
 }
 
 type entryJSON struct {
@@ -112,9 +129,10 @@ type sectionJSON struct {
 }
 
 // report prints a check's result and returns the exit status: nil when
-// there are no errors.
+// there are no errors, and with --strict no warnings.
 func (a *app) report(r *check.Report, sections []sectionJSON) error {
 	errs, warns := r.Counts()
+	ok := errs == 0 && !(a.strict && warns > 0)
 	if a.json {
 		ps := []problemJSON{}
 		for _, p := range r.Problems {
@@ -125,7 +143,7 @@ func (a *app) report(r *check.Report, sections []sectionJSON) error {
 			}
 			ps = append(ps, pj)
 		}
-		out := map[string]any{"schema": schema, "ok": errs == 0, "errors": errs, "warnings": warns, "problems": ps}
+		out := map[string]any{"schema": schema, "ok": ok, "errors": errs, "warnings": warns, "problems": ps}
 		if sections != nil {
 			out["sections"] = sections
 		}
@@ -149,16 +167,17 @@ func (a *app) report(r *check.Report, sections []sectionJSON) error {
 		}
 		fmt.Fprintf(a.stdout, "%d errors, %d warnings\n", errs, warns)
 	}
-	if errs > 0 {
+	if !ok {
 		return &cliError{exit: exitProblem}
 	}
 	return nil
 }
 
-func runCheck(a *app, _ *flag.FlagSet, args []string) error {
+func runCheck(a *app, fs *flag.FlagSet, args []string) error {
 	if err := noArgs("check", args); err != nil {
 		return err
 	}
+	a.setStrict(fs)
 	root, err := a.root()
 	if err != nil {
 		return err
@@ -167,6 +186,7 @@ func runCheck(a *app, _ *flag.FlagSet, args []string) error {
 	if err != nil {
 		return envErr(err)
 	}
+	a.claude(r)
 	return a.report(r, nil)
 }
 
@@ -202,6 +222,7 @@ func runCheckAgents(a *app, fs *flag.FlagSet, args []string) error {
 	if err := noArgs("check-agents", args); err != nil {
 		return err
 	}
+	a.setStrict(fs)
 	withDiff := fs.Lookup("diff").Value.String() == "true"
 	given := fs.Lookup("source").Value.String()
 	src, err := a.rulesSource(given)
@@ -211,6 +232,11 @@ func runCheckAgents(a *app, fs *flag.FlagSet, args []string) error {
 	name := a.tilde(src)
 	if given != "" {
 		name = given
+	}
+	fallback := &check.Report{}
+	if given == "" && name == check.ClaudeRulesName {
+		fallback.Warn("CLAUDE_RULES_FALLBACK", name,
+			"no %s; checking against your Claude configuration's copy, which may not be the current rules", check.CanonicalRulesName)
 	}
 	source, err := os.ReadFile(src)
 	if err != nil {
@@ -223,12 +249,16 @@ func runCheckAgents(a *app, fs *flag.FlagSet, args []string) error {
 	agents, err := os.ReadFile(filepath.Join(root, "AGENTS.md"))
 	if errors.Is(err, os.ErrNotExist) {
 		r := &check.Report{Problems: []check.Problem{{Code: "AGENTS_MISSING", Severity: check.Error, File: "AGENTS.md", Message: "no AGENTS.md"}}}
+		r.Merge(fallback)
+		a.claude(r)
 		return a.report(r, []sectionJSON{})
 	}
 	if err != nil {
 		return envErr(err)
 	}
 	r, states := check.Agents(string(source), string(agents), name, withDiff)
+	r.Merge(fallback)
+	a.claude(r)
 	sections := []sectionJSON{}
 	for _, s := range states {
 		sj := sectionJSON{Heading: s.Heading, State: s.State}

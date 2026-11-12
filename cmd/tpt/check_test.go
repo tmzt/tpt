@@ -87,3 +87,43 @@ func TestGoldenChangesAndCheckJSON(t *testing.T) {
 	}
 	golden(t, "check_ok.json", tptRoot, out)
 }
+
+// TestCheckClaudeWarningsAndStrict: the Claude configuration is reported as
+// warnings, which exit 0, and exit 1 with --strict.
+func TestCheckClaudeWarningsAndStrict(t *testing.T) {
+	base := copyProjects(t, "rules", "tpt")
+	root := filepath.Join(base, "tpt")
+	home, _ := installHome(t)
+	code, out, _ := tptHome(t, root, home, "check")
+	if code != 0 || !strings.Contains(out, "warning CLAUDE_RULES_MISSING") || !strings.Contains(out, "warning CLAUDE_SKILL_MISSING") {
+		t.Fatalf("exit %d:\n%s", code, out)
+	}
+	code, out, _ = tptHome(t, root, home, "check", "--strict", "--json")
+	if code != exitProblem || !strings.Contains(out, `"ok": false`) || !strings.Contains(out, `"errors": 0`) {
+		t.Fatalf("--strict: exit %d:\n%s", code, out)
+	}
+	// check-agents too, against the sample's own rules text.
+	rules := filepath.Join(base, "rules")
+	code, out, _ = tptHome(t, rules, home, "check-agents", "--source", "rules/CRITICAL_RULES.md", "--strict")
+	if code != exitProblem || !strings.Contains(out, "0 errors, 2 warnings") {
+		t.Fatalf("check-agents --strict: exit %d:\n%s", code, out)
+	}
+}
+
+// TestCheckAgentsWarnsOnFallback: without ~/src/rules, check-agents reads
+// the ~/.claude copy and says so.
+func TestCheckAgentsWarnsOnFallback(t *testing.T) {
+	root, rules, _ := rulesFixture(t)
+	home := t.TempDir()
+	p := filepath.Join(home, ".claude", "rules", "CRITICAL_RULES.md")
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte(rules), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, out, _ := tptHome(t, root, home, "check-agents")
+	if code != 0 || !strings.Contains(out, "warning CLAUDE_RULES_FALLBACK") || !strings.Contains(out, "0 errors, 1 warnings") {
+		t.Fatalf("exit %d:\n%s", code, out)
+	}
+}

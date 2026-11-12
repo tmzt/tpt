@@ -13,11 +13,12 @@ import (
 func init() {
 	commands["install"] = &command{
 		summary: "link ~/.claude/rules/CRITICAL_RULES.md to the canonical rules, or with --skill the skill",
-		usage:   "tpt install [--source PATH] [--dry-run] | tpt install --skill [--dry-run]",
+		usage:   "tpt install [--source PATH] [--dry-run] [--strict] | tpt install --skill [--dry-run] [--strict]",
 		flags: func(fs *flag.FlagSet) {
 			fs.String("source", "", "the rules text to link to (default ~/src/rules/rules/CRITICAL_RULES.md)")
 			fs.Bool("skill", false, "link ~/.claude/skills/tpt to this repository's skills/tpt instead")
 			fs.Bool("dry-run", false, "print what would be done, change nothing")
+			fs.Bool("strict", false, "exit 1 when a target is left as it is, with a warning")
 		},
 		run: runInstall,
 	}
@@ -36,8 +37,10 @@ func runInstall(a *app, fs *flag.FlagSet, args []string) error {
 	if v := fs.Lookup("source").Value.String(); v != "" {
 		source = a.abs(v)
 	}
-	links := []struct{ target, source string }{
-		{filepath.Join(home, ".claude", "rules", "CRITICAL_RULES.md"), source},
+	a.setStrict(fs)
+	type link struct{ target, source, lead string }
+	links := []link{
+		{filepath.Join(home, ".claude", "rules", "CRITICAL_RULES.md"), source, "your Claude configuration is not using the current rules"},
 	}
 	if fs.Lookup("skill").Value.String() == "true" {
 		root, err := a.root()
@@ -50,25 +53,26 @@ func runInstall(a *app, fs *flag.FlagSet, args []string) error {
 				return envErr(fmt.Errorf("--skill runs from tpt's own repository: %v", err))
 			}
 		}
-		links = links[:0]
-		links = append(links, struct{ target, source string }{filepath.Join(home, ".claude", "skills", "tpt"), skill})
+		links = []link{{filepath.Join(home, ".claude", "skills", "tpt"), skill, "Claude Code is not using this tpt skill"}}
 	}
-	refused := false
+	warned := false
 	for _, l := range links {
 		r, err := install.Link(l.target, l.source, dry)
 		if err != nil {
 			return envErr(err)
 		}
-		a.printInstall(r, dry)
-		refused = refused || r.Outcome == install.Refused
+		a.printInstall(r, dry, l.lead)
+		warned = warned || r.Outcome == install.Refused
 	}
-	if refused {
+	if warned && a.strict {
 		return &cliError{exit: exitProblem}
 	}
 	return nil
 }
 
-func (a *app) printInstall(r install.Result, dry bool) {
+// printInstall prints what Link did. A target it left as it is gets a
+// warning, led by lead unless the target already holds the source.
+func (a *app) printInstall(r install.Result, dry bool, lead string) {
 	target, source := a.tilde(r.Target), a.tilde(r.Source)
 	would := ""
 	if dry {
@@ -82,7 +86,10 @@ func (a *app) printInstall(r install.Result, dry bool) {
 	case install.Renamed:
 		fmt.Fprintf(a.stdout, "%s: identical to %s; %srenamed to %s and linked\n", target, source, would, filepath.Base(r.Aside))
 	case install.Refused:
-		fmt.Fprintf(a.stdout, "%s: refused, %s; nothing changed. Reconcile it with %s by hand, then run tpt install again.\n", target, r.Reason, source)
+		if r.Aside != "" {
+			lead = "not linked"
+		}
+		fmt.Fprintf(a.stdout, "warning: %s: %s is %s; nothing changed. Reconcile it with %s by hand, then run tpt install again.\n", lead, target, r.Reason, source)
 		if r.Diff != "" {
 			fmt.Fprint(a.stdout, r.Diff)
 		}
