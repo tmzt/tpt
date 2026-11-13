@@ -60,6 +60,19 @@ check, check-agents (exit 1 when "errors" is not 0, or with --strict
                  "state": "same" | "differs" | "missing",
                  "diff": "..." | null}]}          (sections: check-agents only)
 
+plans tree (plan 20261113_01)
+  {"schema": 1, "root": "/abs/root", "roots": [<node>, ...]}
+  node: {"file": "docs/design/...", "base": "...", "title": "..." | null,
+         "status": "..." | null, "status_base": "..." | null,
+         "relation": "supersedes" | "retires" | "consolidates"
+                   | "consolidates-part" | null,      (null on a root)
+         "external": false, "missing": false,
+         "shown_above": false, "cycle": false, "children": [<node>, ...]}
+  With --invert, relation is "superseded-by", "retired-by",
+  "consolidated-by" or "consolidated-part-by", and children are the plans
+  that replaced or gathered the node. A node shown above, or closing a
+  cycle, has no children.
+
 version
   {"schema": 1, "version": "(devel)", "revision": "<hash>" | null,
    "modified": false}

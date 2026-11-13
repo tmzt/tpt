@@ -1,0 +1,5 @@
+# tpt plans tree --invert: a plan above each plan that superseded, retired or consolidated it
+# line: [<relation>] <plan> [<status>] <title>; (*) shown above, (external) another repository, (missing) no such file
+20261101_01_VAULT_DRAFT_PLAN [Superseded] First vault draft
+└── superseded-by 20261101_02_VAULT_PLAN [Consolidated] Vault handles
+    └── consolidated-by 20261101_05_KEY_STORE_PLAN [In implementation] Key store

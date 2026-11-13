@@ -1,0 +1,15 @@
+# tpt plans tree: each plan above the plans it superseded, retired or consolidated
+# line: [<relation>] <plan> [<status>] <title>; (*) shown above, (external) another repository, (missing) no such file
+0 20261027_02_TPT_QUERY_PLAN [In implementation] tpt queries, listing, reading and checking planning documents without changing them (external: ../tpt/docs/design/20261027_02_TPT_QUERY_PLAN.md)
+1 supersedes 20261101_11_BRIDGE_PLAN [Superseded] Bridge to the tpt sample
+0 20261101_05_KEY_STORE_PLAN [In implementation] Key store
+1 consolidates 20261101_02_VAULT_PLAN [Consolidated] Vault handles
+1 consolidates-part 20261101_03_SECURE_STORE_PLAN [In implementation] Secure store
+1 retires 20261101_04_KEY_CACHE_PLAN [Retired] Key cache
+1 consolidates-part 20261101_09_LOST_PLAN (missing)
+0 20261101_06_SYNC_PLAN [Draft] Key sync
+1 consolidates-part 20261101_03_SECURE_STORE_PLAN [In implementation] Secure store (*)
+0 20261101_10_ALONE_PLAN [Draft] A plan with no links
+0 20261101_12_ODD_PLAN [In progress] Odd status (bad status)
+0 20261101_07_PING_PLAN [Superseded] Ping
+1 supersedes 20261101_08_PONG_PLAN [Superseded] Pong

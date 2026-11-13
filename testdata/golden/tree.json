@@ -1,0 +1,207 @@
+{
+  "root": "<root>",
+  "roots": [
+    {
+      "file": "../tpt/docs/design/20261027_02_TPT_QUERY_PLAN.md",
+      "base": "20261027_02_TPT_QUERY_PLAN",
+      "title": "tpt queries, listing, reading and checking planning documents without changing them",
+      "status": "In implementation",
+      "status_base": "In implementation",
+      "relation": null,
+      "external": true,
+      "missing": false,
+      "shown_above": false,
+      "cycle": false,
+      "children": [
+        {
+          "file": "docs/design/20261101_11_BRIDGE_PLAN.md",
+          "base": "20261101_11_BRIDGE_PLAN",
+          "title": "Bridge to the tpt sample",
+          "status": "Superseded (by ../tpt/docs/design/20261027_02_TPT_QUERY_PLAN.md)",
+          "status_base": "Superseded",
+          "relation": "supersedes",
+          "external": false,
+          "missing": false,
+          "shown_above": false,
+          "cycle": false,
+          "children": []
+        }
+      ]
+    },
+    {
+      "file": "docs/design/20261101_05_KEY_STORE_PLAN.md",
+      "base": "20261101_05_KEY_STORE_PLAN",
+      "title": "Key store",
+      "status": "In implementation",
+      "status_base": "In implementation",
+      "relation": null,
+      "external": false,
+      "missing": false,
+      "shown_above": false,
+      "cycle": false,
+      "children": [
+        {
+          "file": "docs/design/20261101_02_VAULT_PLAN.md",
+          "base": "20261101_02_VAULT_PLAN",
+          "title": "Vault handles",
+          "status": "Consolidated (by 20261101_05_KEY_STORE_PLAN)",
+          "status_base": "Consolidated",
+          "relation": "consolidates",
+          "external": false,
+          "missing": false,
+          "shown_above": false,
+          "cycle": false,
+          "children": [
+            {
+              "file": "docs/design/20261101_01_VAULT_DRAFT_PLAN.md",
+              "base": "20261101_01_VAULT_DRAFT_PLAN",
+              "title": "First vault draft",
+              "status": "Superseded (by 20261101_02_VAULT_PLAN)",
+              "status_base": "Superseded",
+              "relation": "supersedes",
+              "external": false,
+              "missing": false,
+              "shown_above": false,
+              "cycle": false,
+              "children": []
+            }
+          ]
+        },
+        {
+          "file": "docs/design/20261101_03_SECURE_STORE_PLAN.md",
+          "base": "20261101_03_SECURE_STORE_PLAN",
+          "title": "Secure store",
+          "status": "In implementation",
+          "status_base": "In implementation",
+          "relation": "consolidates-part",
+          "external": false,
+          "missing": false,
+          "shown_above": false,
+          "cycle": false,
+          "children": []
+        },
+        {
+          "file": "docs/design/20261101_04_KEY_CACHE_PLAN.md",
+          "base": "20261101_04_KEY_CACHE_PLAN",
+          "title": "Key cache",
+          "status": "Retired (by 20261101_05_KEY_STORE_PLAN)",
+          "status_base": "Retired",
+          "relation": "retires",
+          "external": false,
+          "missing": false,
+          "shown_above": false,
+          "cycle": false,
+          "children": []
+        },
+        {
+          "file": "docs/design/20261101_09_LOST_PLAN.md",
+          "base": "20261101_09_LOST_PLAN",
+          "title": null,
+          "status": null,
+          "status_base": null,
+          "relation": "consolidates-part",
+          "external": false,
+          "missing": true,
+          "shown_above": false,
+          "cycle": false,
+          "children": []
+        }
+      ]
+    },
+    {
+      "file": "docs/design/20261101_06_SYNC_PLAN.md",
+      "base": "20261101_06_SYNC_PLAN",
+      "title": "Key sync",
+      "status": "Draft",
+      "status_base": "Draft",
+      "relation": null,
+      "external": false,
+      "missing": false,
+      "shown_above": false,
+      "cycle": false,
+      "children": [
+        {
+          "file": "docs/design/20261101_03_SECURE_STORE_PLAN.md",
+          "base": "20261101_03_SECURE_STORE_PLAN",
+          "title": "Secure store",
+          "status": "In implementation",
+          "status_base": "In implementation",
+          "relation": "consolidates-part",
+          "external": false,
+          "missing": false,
+          "shown_above": true,
+          "cycle": false,
+          "children": []
+        }
+      ]
+    },
+    {
+      "file": "docs/design/20261101_10_ALONE_PLAN.md",
+      "base": "20261101_10_ALONE_PLAN",
+      "title": "A plan with no links",
+      "status": "Draft",
+      "status_base": "Draft",
+      "relation": null,
+      "external": false,
+      "missing": false,
+      "shown_above": false,
+      "cycle": false,
+      "children": []
+    },
+    {
+      "file": "docs/design/20261101_12_ODD_PLAN.md",
+      "base": "20261101_12_ODD_PLAN",
+      "title": "Odd status",
+      "status": "In progress",
+      "status_base": "In progress",
+      "relation": null,
+      "external": false,
+      "missing": false,
+      "shown_above": false,
+      "cycle": false,
+      "children": []
+    },
+    {
+      "file": "docs/design/20261101_07_PING_PLAN.md",
+      "base": "20261101_07_PING_PLAN",
+      "title": "Ping",
+      "status": "Superseded (by 20261101_08_PONG_PLAN)",
+      "status_base": "Superseded",
+      "relation": null,
+      "external": false,
+      "missing": false,
+      "shown_above": false,
+      "cycle": false,
+      "children": [
+        {
+          "file": "docs/design/20261101_08_PONG_PLAN.md",
+          "base": "20261101_08_PONG_PLAN",
+          "title": "Pong",
+          "status": "Superseded (by 20261101_07_PING_PLAN)",
+          "status_base": "Superseded",
+          "relation": "supersedes",
+          "external": false,
+          "missing": false,
+          "shown_above": false,
+          "cycle": false,
+          "children": [
+            {
+              "file": "docs/design/20261101_07_PING_PLAN.md",
+              "base": "20261101_07_PING_PLAN",
+              "title": "Ping",
+              "status": "Superseded (by 20261101_08_PONG_PLAN)",
+              "status_base": "Superseded",
+              "relation": "supersedes",
+              "external": false,
+              "missing": false,
+              "shown_above": false,
+              "cycle": true,
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "schema": 1
+}
