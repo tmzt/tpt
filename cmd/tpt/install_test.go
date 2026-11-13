@@ -126,24 +126,70 @@ func TestInstallSourceMustExist(t *testing.T) {
 
 func TestInstallSkill(t *testing.T) {
 	home := t.TempDir()
-	repoRoot, err := filepath.Abs(filepath.Join("..", ".."))
+	skill := filepath.Join(home, ".claude", "skills", "tpt")
+	embedded, err := os.ReadFile(filepath.Join("..", "..", "skills", "tpt", "SKILL.md"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	code, out, _ := tptHome(t, repoRoot, home, "install", "--skill")
-	if code != 0 || !strings.Contains(out, "linked to") {
+	// From any directory, not only tpt's repository.
+	anywhere := t.TempDir()
+	code, out, _ := tptHome(t, anywhere, home, "install", "--skill", "--dry-run")
+	if code != 0 || !strings.Contains(out, "SKILL.md would be written from this tpt's skill") {
+		t.Fatalf("dry run: exit %d: %s", code, out)
+	}
+	if _, err := os.Lstat(skill); err == nil {
+		t.Fatal("dry run changed something")
+	}
+	code, out, _ = tptHome(t, anywhere, home, "install", "--skill")
+	if code != 0 || !strings.Contains(out, "SKILL.md written from this tpt's skill") {
 		t.Fatalf("exit %d: %s", code, out)
 	}
-	if linkOf(t, filepath.Join(home, ".claude", "skills", "tpt")) != filepath.Join(repoRoot, "skills", "tpt") {
-		t.Fatal("skill not linked")
+	if got, _ := os.ReadFile(filepath.Join(skill, "SKILL.md")); string(got) != string(embedded) {
+		t.Fatal("the written SKILL.md is not the embedded skill")
 	}
 	if _, err := os.Lstat(installed(home)); err == nil {
 		t.Fatal("--skill also linked the rules")
 	}
-	// Outside tpt's repository it is refused.
-	other := filepath.Join(copyProjects(t, "rules"), "rules")
-	if code, _, _ := tptHome(t, other, home, "install", "--skill"); code != exitEnv {
-		t.Fatalf("outside tpt: exit %d", code)
+	code, out, _ = tptHome(t, anywhere, home, "install", "--skill")
+	if code != 0 || !strings.Contains(out, "already holds this tpt's skill\n") {
+		t.Fatalf("again: exit %d: %s", code, out)
+	}
+	// A differing SKILL.md, from an older tpt or edited by hand: a warning.
+	if err := os.WriteFile(filepath.Join(skill, "SKILL.md"), []byte("old skill\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, out, _ = tptHome(t, anywhere, home, "install", "--skill")
+	if code != 0 || !strings.Contains(out, "warning: Claude Code is not using this tpt's skill: ~/.claude/skills/tpt is holding a SKILL.md different from this tpt's skill") ||
+		!strings.Contains(out, "+old skill\n") {
+		t.Fatalf("differs: exit %d: %s", code, out)
+	}
+	if code, _, _ = tptHome(t, anywhere, home, "install", "--skill", "--strict"); code != exitProblem {
+		t.Fatalf("--strict: exit %d", code)
+	}
+	if got, _ := os.ReadFile(filepath.Join(skill, "SKILL.md")); string(got) != "old skill\n" {
+		t.Fatal("the differing SKILL.md was changed")
+	}
+}
+
+func TestInstallSkillKeepsALinkToACheckout(t *testing.T) {
+	home := t.TempDir()
+	repoSkill, err := filepath.Abs(filepath.Join("..", "..", "skills", "tpt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	skill := filepath.Join(home, ".claude", "skills", "tpt")
+	if err := os.MkdirAll(filepath.Dir(skill), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(repoSkill, skill); err != nil {
+		t.Fatal(err)
+	}
+	code, out, _ := tptHome(t, t.TempDir(), home, "install", "--skill")
+	if code != 0 || !strings.Contains(out, "(a symlink to "+repoSkill+"): already holds this tpt's skill\n") {
+		t.Fatalf("exit %d: %s", code, out)
+	}
+	if linkOf(t, skill) != repoSkill {
+		t.Fatal("the link was changed")
 	}
 }
 

@@ -30,6 +30,7 @@ type Result struct {
 	Aside   string // with Renamed, where the old target went
 	Reason  string // with Refused, what the target is instead, after "is"
 	Diff    string // with Refused, how the target differs from the source
+	Via     string // with WriteFile, where a symlinked directory points
 }
 
 // BackupSuffix is added to an identical target renamed aside.
@@ -162,4 +163,55 @@ func files(dir string) (map[string]string, error) {
 		return nil
 	})
 	return out, err
+}
+
+// Written is WriteFile's outcome when it created the file.
+const Written = "written"
+
+// WriteFile makes dir/name hold data (the skill embedded in tpt). dir may
+// be a directory or a symlink to one. A missing dir or file is created; a
+// file holding data already is left alone; anything else is refused with
+// its diff. With dryRun nothing is changed. Source is set to sourceName.
+func WriteFile(dir, name string, data []byte, sourceName string, dryRun bool) (Result, error) {
+	target := filepath.Join(dir, name)
+	r := Result{Target: dir, Source: sourceName}
+	if st, err := os.Lstat(dir); err == nil && st.Mode()&os.ModeSymlink != 0 {
+		to, _ := os.Readlink(dir)
+		r.Via = to
+	}
+	st, err := os.Stat(dir)
+	switch {
+	case errors.Is(err, os.ErrNotExist) && r.Via == "":
+		r.Outcome = Written
+		if dryRun {
+			return r, nil
+		}
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return r, err
+		}
+		return r, os.WriteFile(target, data, 0o644)
+	case err != nil:
+		r.Outcome, r.Reason = Refused, "not readable: "+err.Error()
+		return r, nil
+	case !st.IsDir():
+		r.Outcome, r.Reason = Refused, "a file where a directory is wanted"
+		return r, nil
+	}
+	have, err := os.ReadFile(target)
+	switch {
+	case errors.Is(err, os.ErrNotExist):
+		r.Outcome = Written
+		if dryRun {
+			return r, nil
+		}
+		return r, os.WriteFile(target, data, 0o644)
+	case err != nil:
+		return r, err
+	case bytes.Equal(have, data):
+		r.Outcome = Already
+		return r, nil
+	}
+	r.Outcome, r.Reason = Refused, "holding a "+name+" different from "+sourceName
+	r.Diff = diff.Unified(sourceName, target, string(data), string(have))
+	return r, nil
 }

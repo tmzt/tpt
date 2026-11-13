@@ -49,7 +49,7 @@ func Claude(home string) *Report {
 	skill := filepath.Join(home, ".claude", "skills", "tpt", "SKILL.md")
 	if _, err := os.Stat(skill); err != nil {
 		r.add("CLAUDE_SKILL_MISSING", Warning, ClaudeSkillName, 0,
-			"Claude Code has no tpt skill: %s/SKILL.md is missing; run tpt install --skill in tpt's repository", ClaudeSkillName)
+			"Claude Code has no tpt skill: %s/SKILL.md is missing; run tpt install --skill", ClaudeSkillName)
 	}
 	return r
 }
