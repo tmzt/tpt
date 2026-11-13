@@ -68,3 +68,14 @@ a seventh status, `Consolidated (by <plan>)`, and Rule 1.8, in
 - Rule 1.8's other requirements (the consolidating plan's front matter and
   its accounting of every open step) are not checked by this change; a
   new plan takes them up.
+
+## 2026-11-13 10:13 EST — tpt plans tree is implemented
+
+Plan: [tpt plans tree, which plans superseded, retired or consolidated others, as a tree an LLM can read](docs/design/20261113_01_TPT_TREE_PLAN.md)
+
+- The owner approved the plan (2026-11-13), kept `consolidates-part`
+  (its open question 4), and asked for it to be implemented: "keep
+  consolidates-part, implement the tree plan".
+- Its three steps follow, one commit each. Open questions 1–3 stay open:
+  the front-matter key and the accounting heading are for `~/src/rules`,
+  and plan 03's transition table is a separate proposal.
