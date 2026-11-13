@@ -129,6 +129,22 @@ func TestEachCodeFromItsOwnFixture(t *testing.T) {
 		{"BAD_AMENDMENT_HEADING", func(t *testing.T, f map[string]string) {
 			f[fileA] += "\n## Amendment - 2026-10-27 12:00 EDT: a hyphen\n"
 		}},
+		{"CONSOLIDATED_NOT_LISTED", func(t *testing.T, f map[string]string) {
+			replace(t, f, fileA, "status: Superseded (by", "status: Consolidated (by")
+			replace(t, f, "README.md", "| Superseded (by [Plan B]", "| Consolidated (by [Plan B]")
+		}},
+		{"LIST_REF", func(t *testing.T, f map[string]string) {
+			replace(t, f, fileB, "related: []\n", "related: []\nsupersedes: 20261027_09_GONE_PLAN.md (prose after it)\n")
+		}},
+		{"LIST_STATUS", func(t *testing.T, f map[string]string) {
+			f["docs/design/20261027_03_C_PLAN.md"] = strings.Replace(planB, "Plan B", "Plan C", -1)
+			f["README.md"] += "| [Plan C](docs/design/20261027_03_C_PLAN.md) | 2026-10-27 | Draft | C. |\n"
+			replace(t, f, fileB, "related: []\n", "related: []\nsupersedes:\n  - 20261027_03_C_PLAN.md\n")
+		}},
+		{"STATUS_CYCLE", func(t *testing.T, f map[string]string) {
+			replace(t, f, fileB, "status: Draft", "status: Superseded (by 20261027_01_A_PLAN)")
+			replace(t, f, "README.md", "| Draft | B. |", "| Superseded (by [Plan A](docs/design/20261027_01_A_PLAN.md)) | B. |")
+		}},
 		{"AMENDMENT_ORDER", func(t *testing.T, f map[string]string) { replace(t, f, fileA, "10:00 EDT: one", "11:30 EDT: one") }},
 		{"AMENDMENT_BEFORE_DATE", func(t *testing.T, f map[string]string) {
 			replace(t, f, fileA, "2026-10-27 10:00 EDT: one", "2026-10-26 10:00 EDT: one")
@@ -170,6 +186,7 @@ func TestConsolidatedStatus(t *testing.T) {
 	consolidated := func(f map[string]string) {
 		replace(t, f, fileA, "status: Superseded (by", "status: Consolidated (by")
 		replace(t, f, "README.md", "| Superseded (by [Plan B]", "| Consolidated (by [Plan B]")
+		replace(t, f, fileB, "related: []\n", "related: []\nconsolidates:\n  - 20261027_01_A_PLAN.md (steps 2 and 3)\n")
 	}
 	if codes := project(t, consolidated); len(codes) != 0 {
 		t.Fatalf("problems: %v", codes)
@@ -178,7 +195,7 @@ func TestConsolidatedStatus(t *testing.T) {
 		consolidated(f)
 		replace(t, f, fileA, "(by 20261027_02_B_PLAN)", "(by 20261027_09_GONE_PLAN)")
 	})
-	if strings.Join(codes, ",") != "BAD_STATUS_REF,README_STATUS" {
+	if strings.Join(codes, ",") != "BAD_STATUS_REF,LIST_STATUS,README_STATUS" {
 		t.Fatalf("codes: %v", codes)
 	}
 }

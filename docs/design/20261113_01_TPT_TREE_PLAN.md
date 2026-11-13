@@ -1,7 +1,7 @@
 ---
 title: tpt plans tree, which plans superseded, retired or consolidated others, as a tree an LLM can read
 date: 2026-11-13
-status: Draft
+status: In implementation
 covers:
   - "The links between plans: a `Superseded`, `Retired` or `Consolidated
     (by <plan>)` status, and a `consolidates:` or `supersedes:` list in
@@ -236,3 +236,12 @@ README row's Status cell. Each step is one commit passing the gates in
    amendment is a separate proposal, made once this plan is settled.
 4. **Relation words.** `consolidates-part` for a plan gathered in part:
    clear enough, or `consolidates-some-steps`?
+
+## Amendment — 2026-11-13 10:16 EST: status: In implementation; implementation started, the document is now immutable
+
+Approved by the owner on 2026-11-13 ("approve the tree plan and commit
+it", then "keep consolidates-part, implement the tree plan"). Open
+question 4 is answered: the relation stays `consolidates-part`. Step 1 is
+implemented in the commit that adds this amendment. From here this
+document changes only on the owner's explicit instruction (Rule 1.5);
+departures are recorded in `CHANGES.md` (Rule 1.7).

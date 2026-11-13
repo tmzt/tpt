@@ -67,6 +67,7 @@ func Project(root string, local *time.Location) (*Report, error) {
 	for _, p := range set.Plans {
 		checkPlan(r, p)
 	}
+	checkLinks(r, set, local)
 	if err := checkReadme(r, root, set); err != nil {
 		return nil, err
 	}
