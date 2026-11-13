@@ -111,3 +111,29 @@ Plan: [tpt plans tree, which plans superseded, retired or consolidated others, a
 - Decision 5: a plan cut off by `--depth` is not counted as shown, so it
   is not marked `(*)` where it appears again in full. Only plans no root
   leads to (those on a cycle) are started from as extra roots.
+
+## 2026-11-13 10:20 EST — plan 20261113_01, step 3: parents and children, the skill, and an agent reading the tree cold
+
+Plan: [tpt plans tree, which plans superseded, retired or consolidated others, as a tree an LLM can read](docs/design/20261113_01_TPT_TREE_PLAN.md)
+
+- Step 3's **Done when:** asks for an agent, given only the output of
+  `tpt -C testdata/tpt plans tree`, to say which plan is current. A fresh
+  agent (Haiku, no tools, no other context) was given that output and
+  asked whether `20261027_01_TPT_PLAN` is current. It answered: "No.
+  20261027_01_TPT_PLAN is Superseded by 20261027_02_TPT_QUERY_PLAN, which
+  is In implementation. Read 20261027_02_TPT_QUERY_PLAN instead", and named
+  `20261027_02_TPT_QUERY_PLAN` and `20261027_03_TPT_TRANSACTIONS_PLAN`
+  as the plans not replaced. Both are correct.
+- Given the `testdata/tree` sample's tree as well, it followed
+  `VAULT_DRAFT` → `VAULT` → `KEY_STORE`, said `SECURE_STORE` was
+  gathered in part by two plans and keeps work of its own, named the
+  external plan, and flagged `(missing)`, `(bad status)` and the cycle.
+  It also called `Consolidated` "not one of the statuses the rules
+  define", from its own knowledge, which predates the status, not from the
+  output.
+- Decision 6: in `plans list` and `plans show`, a parent's `relation`
+  is named from the plan's own side (`superseded-by`, …), as with
+  `--invert`, and a child's as in the tree (`supersedes`, …).
+  `plans show`'s text prints them as lowercase `parents:` and
+  `children:` lists, one `<relation> <file>` per line, like its other
+  lists, rather than as `Parents:` and `Children:` lines.
