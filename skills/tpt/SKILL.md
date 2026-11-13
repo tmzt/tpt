@@ -13,8 +13,8 @@ description: >-
 `tpt` reads the planning documents the critical rules define and never
 changes them. Run it from anywhere inside a project's work tree, or name
 another project with `-C <dir>` before the command, as with git:
-`tpt -C ~/src/flankr plans list`. If `tpt` is not on `PATH`, it is
-installed at `~/go/bin/tpt` by `go install ./cmd/tpt` in `~/src/tpt`.
+`tpt -C ~/src/flankr plans list`. It is installed at `~/.local/bin/tpt`
+by `GOBIN=~/.local/bin go install ./cmd/tpt` in `~/src/tpt`.
 
 ## Finding and reading plans
 
