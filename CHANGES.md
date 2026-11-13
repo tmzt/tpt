@@ -50,3 +50,21 @@ to make the warnings yield an exit code".
   replace is a warning, with the diff, nothing changed, exit 0.
 - `--strict` on `check`, `check-agents` and `install` makes any
   warning exit 1; with `--json`, `ok` is then false.
+
+## 2026-11-13 10:07 EST — the Consolidated (by <plan>) status
+
+Plan: [tpt queries, listing, reading and checking planning documents without changing them](docs/design/20261027_02_TPT_QUERY_PLAN.md)
+
+A departure from decision 6, on the owner's instruction (2026-11-13):
+"update with support for the new consolidated-by status". The rules gained
+a seventh status, `Consolidated (by <plan>)`, and Rule 1.8, in
+`~/src/rules` `e483cb2`.
+
+- `Consolidated (by <ref>)` is a valid status, with `status_base`
+  `Consolidated`. Its reference resolves, and is checked
+  (`BAD_STATUS_REF`), and compared with the README's Status cell, like
+  `Superseded` and `Retired`.
+- `--status consolidated` filters on it as on any other status.
+- Rule 1.8's other requirements (the consolidating plan's front matter and
+  its accounting of every open step) are not checked by this change; a
+  new plan takes them up.
