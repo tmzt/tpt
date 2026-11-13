@@ -137,3 +137,24 @@ Plan: [tpt plans tree, which plans superseded, retired or consolidated others, a
   `plans show`'s text prints them as lowercase `parents:` and
   `children:` lists, one `<relation> <file>` per line, like its other
   lists, rather than as `Parents:` and `Children:` lines.
+
+## 2026-11-13 10:20 EST — the skill is embedded in the binary; tpt install --skill runs anywhere
+
+Plan: [tpt queries, listing, reading and checking planning documents without changing them](docs/design/20261027_02_TPT_QUERY_PLAN.md)
+
+A departure from decision 13 and step 6, on the owner's instruction
+(2026-11-13): "why does --skill need this repo? it should be bin included
+in the binary".
+
+- `skills/tpt/SKILL.md` is embedded in `tpt` (`go:embed`, in a new
+  package `skills`). `tpt install --skill` writes it to
+  `~/.claude/skills/tpt/SKILL.md` and no longer needs to run from tpt's
+  repository.
+- No `~/.claude/skills/tpt`: it is created and `SKILL.md` written.
+  Already holding the same `SKILL.md`, whether a directory or a symlink
+  (such as the link to `~/src/tpt/skills/tpt` the old `--skill` made):
+  nothing to do. A `SKILL.md` that differs, or anything else in the way:
+  a warning with the diff, nothing changed (exit 0, 1 with `--strict`),
+  as for the rules link.
+- The rules link is unchanged: it still links to the `~/src/rules`
+  checkout, the canonical copy.
