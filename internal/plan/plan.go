@@ -124,7 +124,7 @@ func (p *Plan) LastAmendment() string {
 var (
 	amendRE  = regexp.MustCompile(`^## Amendment — (\d{4}-\d{2}-\d{2} \d{2}:\d{2} (?:[A-Z][A-Za-z0-9+-]{1,5}|[+-]\d{2}(?:\d{2})?)): (.+)$`)
 	livingRE = regexp.MustCompile(`\(living section ([^()]+)\)$`)
-	byRE     = regexp.MustCompile(`^(Superseded|Retired) \(by (.+)\)$`)
+	byRE     = regexp.MustCompile(`^(Superseded|Retired|Consolidated) \(by (.+)\)$`)
 )
 
 // simpleStatuses are the statuses that take no reference.

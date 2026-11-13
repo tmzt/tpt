@@ -166,6 +166,23 @@ func TestEachCodeFromItsOwnFixture(t *testing.T) {
 	}
 }
 
+func TestConsolidatedStatus(t *testing.T) {
+	consolidated := func(f map[string]string) {
+		replace(t, f, fileA, "status: Superseded (by", "status: Consolidated (by")
+		replace(t, f, "README.md", "| Superseded (by [Plan B]", "| Consolidated (by [Plan B]")
+	}
+	if codes := project(t, consolidated); len(codes) != 0 {
+		t.Fatalf("problems: %v", codes)
+	}
+	codes := project(t, func(f map[string]string) {
+		consolidated(f)
+		replace(t, f, fileA, "(by 20261027_02_B_PLAN)", "(by 20261027_09_GONE_PLAN)")
+	})
+	if strings.Join(codes, ",") != "BAD_STATUS_REF,README_STATUS" {
+		t.Fatalf("codes: %v", codes)
+	}
+}
+
 func TestStatusComparedByResolvedFile(t *testing.T) {
 	// The README links the replacement; the front matter names it by its
 	// file name rather than its base name. Both resolve to one file.

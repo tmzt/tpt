@@ -95,6 +95,8 @@ func TestSplitStatus(t *testing.T) {
 		"Retired (by)":                {"Retired", "", false},
 		"In progress":                 {"In progress", "", false},
 		"Retired (by [t](../a/b.md))": {"Retired", "[t](../a/b.md)", true},
+		"Consolidated (by Y_PLAN)":    {"Consolidated", "Y_PLAN", true},
+		"Consolidated":                {"Consolidated", "", false},
 	} {
 		b, r, v := SplitStatus(in)
 		if b != want[0] || r != want[1] || v != want[2] {
