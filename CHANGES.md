@@ -93,3 +93,21 @@ Plan: [tpt plans tree, which plans superseded, retired or consolidated others, a
   Markdown link's target) ends in `.md`, contains `/`, or starts
   `YYYYMMDD_NN_`. Any other entry is prose: it makes no link and is not
   checked.
+
+## 2026-11-13 10:18 EST — plan 20261113_01, step 2: small departures in tpt plans tree's text
+
+Plan: [tpt plans tree, which plans superseded, retired or consolidated others, as a tree an LLM can read](docs/design/20261113_01_TPT_TREE_PLAN.md)
+
+- Decision 4 gives one header for every tree. With `--invert` the first
+  line would say the opposite of what follows, so it reads instead
+  "# tpt plans tree --invert: a plan above each plan that superseded,
+  retired or consolidated it". The legend line is unchanged.
+- Decision 3 marks an external node "`(external)` with its relative
+  path". It is printed as one mark, `(external: ../tpt/docs/design/….md)`,
+  after the title, with the other marks.
+- Decision 4: a status that is not valid is printed whole in the brackets,
+  and `(bad status)` comes after the title, with the other marks, so a
+  title never follows a mark.
+- Decision 5: a plan cut off by `--depth` is not counted as shown, so it
+  is not marked `(*)` where it appears again in full. Only plans no root
+  leads to (those on a cycle) are started from as extra roots.
