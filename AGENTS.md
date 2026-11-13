@@ -80,6 +80,12 @@ Before writing, modifying or deleting code for a new planned work item:
      last commit that still has it, so the code can be recovered from
      history (for example `git checkout <commit> -- <paths>`). It stays
      frozen.
+   - `Consolidated (by <plan>)`: implemented in part, with every step not
+     yet done gathered into the named plan (Rule 1.8). Unlike `Superseded`
+     and `Retired`, the code of its implemented steps stays and is still
+     relied on. It is set with the amendment Rule 1.8 requires, and it stays
+     frozen. If that code is later removed, it becomes `Retired (by <plan>)`,
+     and that amendment also names the consolidating plan.
 
    The front-matter `status` is the only part of a document edited in place,
    and every status change gets its own amendment.
@@ -104,6 +110,31 @@ Before writing, modifying or deleting code for a new planned work item:
      discussed with the owner first (Rule 2), then recorded;
    - a frozen plan is never edited to match the code. A larger change of
      direction becomes a new dated plan that names the one it replaces.
+8. When the work on one subject is spread across the open steps of several
+   plans, a new plan may gather it:
+   1. The consolidating plan names in its front matter every document it
+      gathers from. It has a section accounting for every open step of
+      each, and for each part of a step where only part moves. Each one is
+      either *done* (with its commits; work whose **Done when:** was never
+      checked is not done), *carried* (to which step) or *dropped* (and
+      why). No open step is left out.
+   2. Where the gathered steps have different **Done when:** conditions, it
+      states one condition that replaces them and names the ones it
+      replaces. It also states at least one thing its sources did not, such
+      as an interface, a number or a path. A plan that only restates them
+      has moved the work without advancing it.
+   3. Each document it gathers from takes an amendment naming the
+      consolidating plan and giving that document's part of the accounting.
+      A document with no open steps left becomes
+      `Consolidated (by <plan>)`, or `Superseded (by <plan>)` if none of it
+      was implemented. A document that still has open steps keeps its
+      status.
+   4. The owner's approval of the consolidating plan is the owner's
+      instruction (Rule 1.5) for those amendments. They are written in the
+      commit that adds the consolidating plan.
+   5. If the consolidating plan is itself superseded before it is
+      implemented, the steps it gathered go with it to the plan that
+      replaces it. They are not returned to the documents they came from.
 
 ## CRITICAL RULE 2: DISCUSS BEFORE CHANGING A PLAN
 
@@ -166,8 +197,8 @@ Before writing, modifying or deleting code for a new planned work item:
 2. Columns: **Document** (the title, as a relative link such as
    `[Camera view and capture](docs/design/20261014_01_CAMERA_VIEW_AND_CAPTURE_PLAN.md)`;
    no absolute or GitHub URLs), **Date** (from its front matter), **Status**
-   (exactly its front-matter `status`, including `Superseded (by <link>)`
-   and `Retired (by <link>)`),
+   (exactly its front-matter `status`, including `Superseded (by <link>)`,
+   `Retired (by <link>)` and `Consolidated (by <link>)`),
    and **Decision** (one line: what it decides, and why it is at that status).
 3. A row is added in the commit that adds the document, and updated in the
    same commit as every status-change amendment. This is an exception to
