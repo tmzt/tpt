@@ -20,7 +20,7 @@ machine waits for the owner. See the decision table below.
 ## Building
 
 ```sh
-go install ./cmd/tpt        # into $(go env GOPATH)/bin, ~/go/bin by default
+GOBIN=~/.local/bin go install ./cmd/tpt    # onto PATH, beside the other tools
 ```
 
 Go 1.26, standard library only. Before each commit: `gofmt -l .` prints
