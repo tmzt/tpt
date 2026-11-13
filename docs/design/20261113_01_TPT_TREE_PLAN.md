@@ -1,7 +1,7 @@
 ---
 title: tpt plans tree, which plans superseded, retired or consolidated others, as a tree an LLM can read
 date: 2026-11-13
-status: In implementation
+status: Implemented
 covers:
   - "The links between plans: a `Superseded`, `Retired` or `Consolidated
     (by <plan>)` status, and a `consolidates:` or `supersedes:` list in
@@ -245,3 +245,20 @@ question 4 is answered: the relation stays `consolidates-part`. Step 1 is
 implemented in the commit that adds this amendment. From here this
 document changes only on the owner's explicit instruction (Rule 1.5);
 departures are recorded in `CHANGES.md` (Rule 1.7).
+
+## Amendment — 2026-11-13 10:20 EST: status: Implemented
+
+Every step is done and its **Done when:** holds. The document stays
+frozen.
+
+- Step 1, links and checks: `0ffa677`, with `CHANGES.md` `82be558`
+  (a list entry whose first word names no plan is prose).
+- Step 2, `tpt plans tree`: `87f36ed`, with `CHANGES.md` `9395d60`
+  (small departures in the text).
+- Step 3, `parents`/`children` and the skill: `ccbdecc`, with
+  `CHANGES.md` `3a233c1`, which records the agent's answers from the tree
+  output alone.
+
+Open questions 1–3 stay open: the front-matter key and the accounting
+heading are for `~/src/rules`, and plan 03's transition table is a
+separate proposal.
