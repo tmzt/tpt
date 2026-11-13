@@ -79,3 +79,17 @@ Plan: [tpt plans tree, which plans superseded, retired or consolidated others, a
 - Its three steps follow, one commit each. Open questions 1–3 stay open:
   the front-matter key and the accounting heading are for `~/src/rules`,
   and plan 03's transition table is a separate proposal.
+
+## 2026-11-13 10:16 EST — plan 20261113_01, step 1: a list entry whose first word names no plan is prose
+
+Plan: [tpt plans tree, which plans superseded, retired or consolidated others, as a tree an LLM can read](docs/design/20261113_01_TPT_TREE_PLAN.md)
+
+- Decision 1 takes a `consolidates:` or `supersedes:` entry's first word
+  as its reference. In `~/src/libmorph` some entries are prose naming
+  another repository's plan ("libmobile docs/design/…_PLAN.md", "the key
+  store half of libdevice …"), and their first word reported a false
+  `LIST_REF` error.
+- An entry is a reference only when its first word (or its leading
+  Markdown link's target) ends in `.md`, contains `/`, or starts
+  `YYYYMMDD_NN_`. Any other entry is prose: it makes no link and is not
+  checked.
