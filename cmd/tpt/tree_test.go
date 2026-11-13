@@ -109,3 +109,15 @@ func TestTreeUsage(t *testing.T) {
 		}
 	}
 }
+
+func TestShowParentsAndChildren(t *testing.T) {
+	_, out, _ := tpt(t, treeSample(t), "plans", "show", "20261101_02")
+	if !strings.Contains(out, "parents:\n  - consolidated-by docs/design/20261101_05_KEY_STORE_PLAN.md\n") ||
+		!strings.Contains(out, "children:\n  - supersedes docs/design/20261101_01_VAULT_DRAFT_PLAN.md\n") {
+		t.Fatalf("show:\n%s", out)
+	}
+	_, out, _ = tpt(t, treeSample(t), "plans", "show", "20261101_10")
+	if strings.Contains(out, "parents:") || strings.Contains(out, "children:") {
+		t.Fatalf("a plan with no links:\n%s", out)
+	}
+}

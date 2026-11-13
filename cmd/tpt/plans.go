@@ -57,6 +57,7 @@ type project struct {
 	set    *plan.Set
 	table  *readme.Table // nil when there is no README.md
 	readme string        // its text
+	links  *plan.Graph   // the links between plans (plan 20261113_01)
 }
 
 func (a *app) load() (*project, error) {
@@ -68,7 +69,7 @@ func (a *app) load() (*project, error) {
 	if err != nil {
 		return nil, envErr(err)
 	}
-	pr := &project{root: root, set: set}
+	pr := &project{root: root, set: set, links: plan.Links(set, a.local)}
 	data, err := os.ReadFile(filepath.Join(root, "README.md"))
 	switch {
 	case err == nil:
@@ -137,6 +138,26 @@ type planErrorJSON struct {
 	Message string `json:"message"`
 }
 
+// linkJSON is one of a plan's parents or children (plan 20261113_01,
+// decision 6): a parent's relation is named from the plan's side
+// (superseded-by …), a child's from the plan's side too (supersedes …).
+type linkJSON struct {
+	File     string `json:"file"`
+	Relation string `json:"relation"`
+}
+
+// planLinks returns a plan's parents and children.
+func planLinks(pr *project, p *plan.Plan) (parents, children []linkJSON) {
+	parents, children = []linkJSON{}, []linkJSON{}
+	for _, l := range pr.links.Parents[p.File] {
+		parents = append(parents, linkJSON{File: l.Parent, Relation: plan.Inverse[l.Relation]})
+	}
+	for _, l := range pr.links.Children[p.File] {
+		children = append(children, linkJSON{File: l.Child, Relation: l.Relation})
+	}
+	return parents, children
+}
+
 type planJSON struct {
 	File           string          `json:"file"`
 	Base           string          `json:"base"`
@@ -159,6 +180,8 @@ type planJSON struct {
 	Amendments     []amendmentJSON `json:"amendments"`
 	LastAmendment  *string         `json:"last_amendment"`
 	Readme         *readmeRowJSON  `json:"readme"`
+	Parents        []linkJSON      `json:"parents"`
+	Children       []linkJSON      `json:"children"`
 	Error          *planErrorJSON  `json:"error"`
 }
 
@@ -202,6 +225,7 @@ func planToJSON(pr *project, p *plan.Plan, full, withBody bool) planJSON {
 	if j.Extra == nil {
 		j.Extra = map[string]any{}
 	}
+	j.Parents, j.Children = planLinks(pr, p)
 	if full {
 		hs := []headingJSON{}
 		for _, h := range p.Headings {
@@ -375,6 +399,19 @@ func runPlansShow(a *app, fs *flag.FlagSet, args []string) error {
 	if pr.table != nil {
 		if r := pr.table.ByFile(p.File); r != nil {
 			fmt.Fprintf(w, "readme:  row at line %d, %s\n", r.Line, r.Status)
+		}
+	}
+	parents, children := planLinks(pr, p)
+	for _, l := range []struct {
+		key   string
+		links []linkJSON
+	}{{"parents", parents}, {"children", children}} {
+		if len(l.links) == 0 {
+			continue
+		}
+		fmt.Fprintf(w, "%s:\n", l.key)
+		for _, k := range l.links {
+			fmt.Fprintf(w, "  - %s %s\n", k.Relation, k.File)
 		}
 	}
 	fmt.Fprintln(w, "headings:")

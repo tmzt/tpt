@@ -59,6 +59,13 @@
         "status": "Superseded (by [tpt queries, listing, reading and checking planning documents without changing them](docs/design/20261027_02_TPT_QUERY_PLAN.md))",
         "decision": "A standard-library Go binary lists and filters plans, shows them and their exact amendment times, creates new plans with their README row, and checks documents and `AGENTS.md` read-only; amendments and status changes stay manual under the rules. Superseded before implementation: split into the read-only query plan and the transactions plan, which takes `tpt plans new`."
       },
+      "parents": [
+        {
+          "file": "docs/design/20261027_02_TPT_QUERY_PLAN.md",
+          "relation": "superseded-by"
+        }
+      ],
+      "children": [],
       "error": null
     },
     {
@@ -127,6 +134,13 @@
         "status": "In implementation",
         "decision": "The read-only side of plan 01: `tpt plans list|show|times`, `tpt changes list`, `tpt check` with named codes, `tpt check-agents`, `install` and the skill, never writing inside a project, with status references that point into another repository. In implementation, approved by the owner on 2026-10-28."
       },
+      "parents": [],
+      "children": [
+        {
+          "file": "docs/design/20261027_01_TPT_PLAN.md",
+          "relation": "supersedes"
+        }
+      ],
       "error": null
     },
     {
@@ -169,6 +183,8 @@
         "status": "Draft",
         "decision": "The write side, after plan 02: `new`, `amend`, `status` and `changes add`, each one checked transaction (invariants, no new `tpt check` problems, unchanged on disk, atomic write with rollback, `--dry-run`), stamped from the clock, with the transition table and frozen-plan guard. Draft, future work for the owner to decide on."
       },
+      "parents": [],
+      "children": [],
       "error": null
     }
   ],

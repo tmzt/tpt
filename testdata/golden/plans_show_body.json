@@ -77,6 +77,13 @@
       "status": "Superseded (by [tpt queries, listing, reading and checking planning documents without changing them](docs/design/20261027_02_TPT_QUERY_PLAN.md))",
       "decision": "A standard-library Go binary lists and filters plans, shows them and their exact amendment times, creates new plans with their README row, and checks documents and `AGENTS.md` read-only; amendments and status changes stay manual under the rules. Superseded before implementation: split into the read-only query plan and the transactions plan, which takes `tpt plans new`."
     },
+    "parents": [
+      {
+        "file": "docs/design/20261027_02_TPT_QUERY_PLAN.md",
+        "relation": "superseded-by"
+      }
+    ],
+    "children": [],
     "error": null
   },
   "schema": 1

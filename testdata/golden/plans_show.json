@@ -84,6 +84,13 @@
       "status": "In implementation",
       "decision": "The read-only side of plan 01: `tpt plans list|show|times`, `tpt changes list`, `tpt check` with named codes, `tpt check-agents`, `install` and the skill, never writing inside a project, with status references that point into another repository. In implementation, approved by the owner on 2026-10-28."
     },
+    "parents": [],
+    "children": [
+      {
+        "file": "docs/design/20261027_01_TPT_PLAN.md",
+        "relation": "supersedes"
+      }
+    ],
     "error": null
   },
   "schema": 1

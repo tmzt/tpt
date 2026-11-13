@@ -33,6 +33,12 @@ plan (an item of plans list, and "plan" in plans show)
      "body": "..." | null}],                         (text with --body)
    "last_amendment": "2026-10-27 12:37 EDT" | null,
    "readme": {"row": 37, "status": "Draft", "decision": "..."} | null,
+   "parents": [{"file": "docs/design/...",
+                "relation": "superseded-by" | "retired-by" | "consolidated-by"
+                          | "consolidated-part-by"}],
+   "children": [{"file": "docs/design/...",
+                 "relation": "supersedes" | "retires" | "consolidates"
+                           | "consolidates-part"}],
    "error": {"code": "FM_PARSE", "line": 4, "message": "..."} | null}
   status_by.file is relative to the root, starting ../ when external.
 

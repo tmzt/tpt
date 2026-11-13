@@ -29,6 +29,22 @@ by `GOBIN=~/.local/bin go install ./cmd/tpt` in `~/src/tpt`.
   (`planning_followups`). An ambiguous name lists the candidates.
 - Add `--json` for one JSON object; `tpt help json` describes the shapes.
 
+## Is this plan current?
+
+Before citing or continuing a plan, run `tpt plans tree <name> --invert`.
+It prints the plan, then each plan that superseded, retired or
+consolidated it, one per line as `<relation> <plan> [<status>] <title>`.
+
+- A plan with a parent is not the current plan for its work: read the
+  parent. With `consolidated-part-by`, the plan keeps some work of its
+  own, so read both.
+- `tpt plans tree` with no `<name>` shows the whole project, each plan
+  above the plans it replaced or gathered (`supersedes`, `retires`,
+  `consolidates`, `consolidates-part`); `--prefix depth` replaces the tree
+  drawing with depth numbers, and `--json` nests `children`.
+- `(missing)`, `(cycle)` and `(bad status)` are problems; `tpt check`
+  reports them.
+
 ## Citing times
 
 Never recall an amendment or `CHANGES.md` time from memory:
