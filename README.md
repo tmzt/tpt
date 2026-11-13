@@ -14,13 +14,15 @@ The rules themselves are published at
 to the public domain under CC0 1.0, or available under the MIT License
 where CC0 is not accepted (`CC0-1.0 OR MIT`).
 
-The read-only side is built; installing the rules link and the skill on a
-machine waits for the owner. See the decision table below.
+The read-only side is built, including `tpt plans tree`; writing plans
+waits for a later plan. See the decision table below.
 
 ## Building
 
 ```sh
 GOBIN=~/.local/bin go install ./cmd/tpt    # onto PATH, beside the other tools
+tpt install                                # ~/.claude/rules/CRITICAL_RULES.md -> ~/src/rules
+tpt install --skill                        # the skill built into tpt -> ~/.claude/skills/tpt
 ```
 
 Go 1.26, standard library only. Before each commit: `gofmt -l .` prints
@@ -37,7 +39,7 @@ tpt check [--strict]                          # documents against the rules
 tpt plans tree [<name> --invert]              # which plans replaced or gathered which
 tpt check-agents --diff                       # AGENTS.md against the rules text
 tpt -C ~/src/flankr plans list                # another project, as with git -C
-tpt install [--skill] [--dry-run]             # link ~/.claude/rules, or the skill
+tpt install [--skill] [--dry-run]             # link ~/.claude/rules, or write the skill
 ```
 
 Every command takes `--json`; `tpt help json` describes the shapes, and
