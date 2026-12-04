@@ -181,3 +181,36 @@ the owner's projects are written `key: >`, which tpt reported as
   break: `>` and `>-` give the same value, as do `|` and `|-`.
 - Indentation indicators (`>2`), keep chomping (`>+`) and block scalars in
   list items stay outside the subset: `FM_PARSE` with their line.
+
+## 2026-12-04 18:46 EST — block scalars in list items; testdata/flankr replaced by a libmorph subset and a made-up sample
+
+Plan: [tpt queries, listing, reading and checking planning documents without changing them](docs/design/20261027_02_TPT_QUERY_PLAN.md)
+
+Departures from decision 5 and step 2, on the owner's approval
+(2026-12-04): "approve".
+
+- **Block scalars in list items.** A list item may be `- >`, `- >-`,
+  `- |` or `- |-` with nothing after it: the lines after it indented more
+  than its `-`, read as for a key's block scalar (the 13:30 EST entry).
+  98 items in libcontrols and libmsdf are written `- >`; the 13:30 EST
+  entry left them outside the subset.
+- **`testdata/flankr/` is removed.** Its plans name private projects and
+  machines. Step 2's **Done when:** ran against it; its tests now run
+  against the two samples below.
+- **`testdata/libmorph/`**: the 29 of libmorph's 41 plans (public,
+  Apache-2.0) that name no private project, copied with `git archive` at
+  `cccb11f` and never edited, without libmorph's README or `CHANGES.md`,
+  which do. Every plan parses but one: `20261014_05_APP_LIMITS_REQUEST_PLAN.md`
+  has a nested list, outside the subset, and its `FM_PARSE` at line 29 is
+  tested. Statuses, amendments, `times` and the filters are compared with
+  `grep` on it, as step 2 compared them on flankr.
+- **`testdata/sample/`**: a made-up project with a README, a `CHANGES.md`
+  and plans at every status, a living section, and front matter in each
+  form of the subset. It holds the three kinds of mistake found in flankr
+  (a README title differing from its plan's, two `CHANGES.md` entries out
+  of order), for `check`'s golden file, and the plans the naming tests use.
+- **An opt-in check of real projects:** with `TPT_CORPUS=<dir>`,
+  `go test ./cmd/tpt -run Corpus` runs `tpt check` on each project under
+  `<dir>` with a `docs/design/` and fails on each `FM_PARSE`, so a form of
+  front matter tpt cannot read is found before it is in a sample. Other
+  problems are logged, not failed. Without `TPT_CORPUS` it is skipped.
