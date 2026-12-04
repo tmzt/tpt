@@ -4,9 +4,10 @@
 //   - key: value at column 0, key matching [a-z_]+;
 //   - a value is a plain scalar, a double-quoted scalar (\" and \\ escapes,
 //     may span lines), [] for an empty list, or empty followed by a list;
-//   - a key's value may also be a block scalar, > or >- (folded) or | or |-
-//     (literal), on the lines indented below it (CHANGES.md, 2026-12-04
-//     13:30 EST); values are trimmed, so neither form ends in a line break;
+//   - a key's value or a list item may also be a block scalar, > or >-
+//     (folded) or | or |- (literal), on the lines indented below it
+//     (CHANGES.md, 2026-12-04 13:30 and 18:46 EST); values are trimmed, so
+//     neither form ends in a line break;
 //   - list items start with "- " at any indent above 0 and continue on lines
 //     indented more than their "-", joined with single spaces;
 //   - # comment lines and blank lines are skipped.
@@ -58,7 +59,7 @@ var (
 	keyRE  = regexp.MustCompile(`^([a-z_]+):(?:[ \t]+(.*))?$`)
 	itemRE = regexp.MustCompile(`^([ \t]+)-(?:[ \t]+(.*))?$`)
 	// blockRE is a block scalar's header; > and | with an indentation
-	// indicator or +, and in list items, stay outside the subset.
+	// indicator or + stay outside the subset.
 	blockRE = regexp.MustCompile(`^[>|]-?$`)
 )
 
@@ -116,7 +117,7 @@ func (p *parser) parse() (*Doc, error) {
 			v.IsList = true
 			v.List = []string{}
 		case blockRE.MatchString(rest):
-			s, err := p.block(rest[0] == '>')
+			s, err := p.block(rest[0] == '>', 0)
 			if err != nil {
 				return nil, err
 			}
@@ -161,7 +162,16 @@ func (p *parser) list() ([]string, error) {
 		}
 		dash := len(m[1])
 		p.i++
-		s, err := p.scalar(strings.TrimSpace(m[2]), dash)
+		item := strings.TrimSpace(m[2])
+		if blockRE.MatchString(item) {
+			s, err := p.block(item[0] == '>', dash)
+			if err != nil {
+				return nil, err
+			}
+			items = append(items, s)
+			continue
+		}
+		s, err := p.scalar(item, dash)
 		if err != nil {
 			return nil, err
 		}
@@ -194,9 +204,9 @@ func (p *parser) scalar(first string, base int) (string, error) {
 	return strings.TrimSpace(strings.Join(parts, " ")), nil
 }
 
-// block reads a key's block scalar: the lines after the key indented
-// more than column 0, folded when folded, otherwise literal.
-func (p *parser) block(folded bool) (string, error) {
+// block reads a block scalar: the lines after its key or item indented
+// more than base, folded when folded, otherwise literal.
+func (p *parser) block(folded bool, base int) (string, error) {
 	var lines []string // without the block's indent; "" for blank lines
 	ind := -1
 	for p.i < len(p.lines) {
@@ -207,7 +217,7 @@ func (p *parser) block(folded bool) (string, error) {
 			continue
 		}
 		k := indent(line)
-		if k == 0 {
+		if k <= base {
 			break
 		}
 		if ind < 0 {

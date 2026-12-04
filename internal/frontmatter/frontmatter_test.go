@@ -67,7 +67,7 @@ func TestErrorsCarryTheirLine(t *testing.T) {
 	cases := map[string]int{
 		"title: x\nTitle: y":                   3,
 		"covers:\n  - a\n stray":               4,
-		"covers:\n  - a: b\n  - |\n    block":  4,
+		"covers:\n  - a: b\n  - |+\n    block": 4,
 		"covers:\n  - \"never closed\ndate: x": 3,
 		"title: \"bad \\n escape\"":            2,
 		"title: x\ntitle: y":                   3,
@@ -77,7 +77,8 @@ func TestErrorsCarryTheirLine(t *testing.T) {
 		"covers: >2\n  a":                      2,
 		"covers: |+\n  a":                      2,
 		"covers: > folded":                     2,
-		"covers:\n  - >\n    a":                3,
+		"covers:\n  - >+\n    a":               3,
+		"covers:\n  - >\n      a\n     b":      5,
 		"covers: >\n    a\n  b":                4,
 	}
 	for src, line := range cases {
@@ -128,5 +129,26 @@ title: after`)
 	}
 	if d.Values["title"].Line != 21 {
 		t.Errorf("title line %d", d.Values["title"].Line)
+	}
+}
+
+func TestBlockScalarsInListItems(t *testing.T) {
+	d := parse(t, `
+sources:
+  - >
+    The owner (2026-10-28, verbatim): "plan those
+    in appropriate repos"
+  - a plain item
+  - |-
+    line one
+    line two
+  - >
+title: after`)
+	want := []string{`The owner (2026-10-28, verbatim): "plan those in appropriate repos"`, "a plain item", "line one\nline two", ""}
+	if got := d.Values["sources"].List; !reflect.DeepEqual(got, want) {
+		t.Fatalf("sources %q", got)
+	}
+	if d.Values["title"].Scalar != "after" {
+		t.Fatalf("title %q", d.Values["title"].Scalar)
 	}
 }
