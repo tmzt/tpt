@@ -122,8 +122,11 @@ func bases(l listOut) []string {
 	return out
 }
 
-func TestFlankrMatchesGrep(t *testing.T) {
-	root := filepath.Join(copyProjects(t, "flankr"), "flankr")
+// matchGrep checks plans list and times against grep on root: every plan
+// parses but those in parseErrs (base → line), and statuses, amendment
+// counts and times' headings are grep's.
+func matchGrep(t *testing.T, root string, parseErrs map[string]int) {
+	t.Helper()
 	greps := grepDesign(t, root)
 	l := listJSON(t, root)
 	if len(l.Plans) != len(greps) {
@@ -131,13 +134,22 @@ func TestFlankrMatchesGrep(t *testing.T) {
 	}
 	byBase := map[string]planJSON{}
 	for _, p := range l.Plans {
+		if line, ok := parseErrs[p.Base]; ok {
+			if p.Error == nil || p.Error.Line != line {
+				t.Errorf("%s: error %+v, want one at line %d", p.Base, p.Error, line)
+			}
+			continue
+		}
 		if p.Error != nil {
 			t.Fatalf("%s: %s", p.File, p.Error.Message)
 		}
 		byBase[p.Base] = p
 	}
 	for _, g := range greps {
-		p := byBase[g.base]
+		p, ok := byBase[g.base]
+		if !ok {
+			continue
+		}
 		if p.Status == nil || *p.Status != g.status {
 			t.Errorf("%s: status %v, grep %q", g.base, p.Status, g.status)
 		}
@@ -162,9 +174,37 @@ func TestFlankrMatchesGrep(t *testing.T) {
 	}
 }
 
+// TestLibmorphMatchesGrep runs on real plans: libmorph's that name no
+// private project (testdata/README.md). One has a nested list, outside
+// the subset.
+func TestLibmorphMatchesGrep(t *testing.T) {
+	root := filepath.Join(copyProjects(t, "libmorph"), "libmorph")
+	matchGrep(t, root, map[string]int{"20261014_05_APP_LIMITS_REQUEST_PLAN": 29})
+}
+
+func TestSampleMatchesGrep(t *testing.T) {
+	matchGrep(t, filepath.Join(copyProjects(t, "sample"), "sample"), nil)
+}
+
 func TestListFiltersMatchGrep(t *testing.T) {
-	root := filepath.Join(copyProjects(t, "flankr"), "flankr")
+	t.Run("sample", func(t *testing.T) {
+		listFiltersMatchGrep(t, filepath.Join(copyProjects(t, "sample"), "sample"), "voice", true, "")
+	})
+	t.Run("libmorph", func(t *testing.T) {
+		listFiltersMatchGrep(t, filepath.Join(copyProjects(t, "libmorph"), "libmorph"), "key_store", false,
+			"20261014_05_APP_LIMITS_REQUEST_PLAN")
+	})
+}
+
+// listFiltersMatchGrep compares plans list's filters with grep on root.
+// unparsed is a plan that does not parse, so has no status to filter on.
+func listFiltersMatchGrep(t *testing.T, root, match string, living bool, unparsed string) {
 	greps := grepDesign(t, root)
+	for i := range greps {
+		if greps[i].base == unparsed {
+			greps[i].status = ""
+		}
+	}
 	want := func(keep func(g grepFile) bool) []string {
 		out := []string{}
 		for _, g := range greps {
@@ -191,8 +231,8 @@ func TestListFiltersMatchGrep(t *testing.T) {
 		}},
 		{[]string{"--since", "today"}, func(g grepFile) bool { return date(g) >= "2026-10-27" }},
 		{[]string{"--since", "-2d"}, func(g grepFile) bool { return date(g) >= "2026-10-25" }},
-		{[]string{"--match", "spoken"}, func(g grepFile) bool {
-			return strings.Contains(strings.ToLower(g.base[12:]), "spoken") || strings.Contains(strings.ToLower(g.title), "spoken")
+		{[]string{"--match", match}, func(g grepFile) bool {
+			return strings.Contains(strings.ToLower(g.base[12:]), match) || strings.Contains(strings.ToLower(g.title), match)
 		}},
 		{[]string{"--living"}, func(g grepFile) bool { return g.living }},
 	}
@@ -202,14 +242,14 @@ func TestListFiltersMatchGrep(t *testing.T) {
 			t.Errorf("%v:\n got %v\nwant %v", c.args, got, w)
 		}
 	}
-	if len(want(func(g grepFile) bool { return g.living })) == 0 {
-		t.Error("the flankr sample has no living sections to filter")
+	if living && len(want(func(g grepFile) bool { return g.living })) == 0 {
+		t.Error("the sample has no living sections to filter")
 	}
 }
 
 func TestNamingAPlan(t *testing.T) {
-	root := filepath.Join(copyProjects(t, "flankr"), "flankr")
-	const want = "20261027_05_PLANNING_FOLLOWUPS_PLAN"
+	root := filepath.Join(copyProjects(t, "sample"), "sample")
+	const want = "20261027_05_VOICE_SUMMARIES_PLAN"
 	// fixedNow is 27 October in New York, so NN alone is that day's plan.
 	for _, name := range []string{
 		want + ".md",
@@ -217,7 +257,7 @@ func TestNamingAPlan(t *testing.T) {
 		want,
 		"20261027_05",
 		"05",
-		"planning_followups",
+		"voice_summaries",
 	} {
 		code, out, stderr := tpt(t, root, "plans", "show", name, "--json")
 		if code != 0 {
@@ -228,13 +268,13 @@ func TestNamingAPlan(t *testing.T) {
 		}
 	}
 	// A path is taken relative to -C, as in git.
-	code, _, stderr := tpt(t, filepath.Dir(root), "-C", "flankr/docs", "plans", "show", "design/"+want+".md")
+	code, _, stderr := tpt(t, filepath.Dir(root), "-C", "sample/docs", "plans", "show", "design/"+want+".md")
 	if code != 0 {
 		t.Fatalf("path under -C: exit %d: %s", code, stderr)
 	}
 	// An ambiguous substring exits 2 with its candidates.
-	code, out, _ := tpt(t, root, "plans", "show", "spoken", "--json")
-	if code != exitUsage || !strings.Contains(out, `"code": "AMBIGUOUS"`) || !strings.Contains(out, "SPOKEN_SUMMARIES") {
+	code, out, _ := tpt(t, root, "plans", "show", "voice", "--json")
+	if code != exitUsage || !strings.Contains(out, `"code": "AMBIGUOUS"`) || !strings.Contains(out, "VOICE_NAMES") {
 		t.Fatalf("ambiguous: exit %d: %s", code, out)
 	}
 	// NN with no plan today lists the newest plans with that number.
@@ -350,8 +390,12 @@ func TestGoldenPlansJSON(t *testing.T) {
 var readOnlyCommands = [][]string{
 	{"plans", "list"},
 	{"plans", "list", "--json", "--living"},
-	{"plans", "show", "PLANNING_FOLLOWUPS", "--body"},
-	{"plans", "show", "PLANNING_FOLLOWUPS", "--body", "--json"},
+	{"plans", "show", "VOICE_SUMMARIES", "--body"},
+	{"plans", "show", "VOICE_SUMMARIES", "--body", "--json"},
+	{"changes", "list"},
+	{"check"},
+	{"-C", "../libmorph", "plans", "list", "--json"},
+	{"-C", "../libmorph", "check"},
 	{"plans", "times", "05"},
 	{"plans", "times", "05", "--json"},
 	{"help", "json"},
@@ -389,8 +433,8 @@ func treeHash(t *testing.T, root string) string {
 }
 
 func TestCommandsChangeNothing(t *testing.T) {
-	base := copyProjects(t, "flankr", "rules")
-	root := filepath.Join(base, "flankr")
+	base := copyProjects(t, "sample", "libmorph", "rules")
+	root := filepath.Join(base, "sample")
 	before := treeHash(t, base)
 	for _, args := range readOnlyCommands {
 		if code, _, stderr := tpt(t, root, args...); code > exitProblem {

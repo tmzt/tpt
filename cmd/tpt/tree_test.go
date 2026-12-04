@@ -10,7 +10,7 @@ func init() {
 	readOnlyCommands = append(readOnlyCommands,
 		[]string{"plans", "tree"},
 		[]string{"plans", "tree", "--json", "--linked"},
-		[]string{"plans", "tree", "20261027_01", "--invert"},
+		[]string{"plans", "tree", "PARTS", "--invert"},
 	)
 }
 

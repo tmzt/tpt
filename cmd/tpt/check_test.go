@@ -33,16 +33,17 @@ func TestCheckPassesOnRulesAndTptSamples(t *testing.T) {
 	}
 }
 
-// TestCheckFlankrFindings fixes the three findings in flankr at 062c15f,
-// each confirmed by hand as real: a README title differing from its plan's
-// front matter, and two CHANGES.md entries out of order.
-func TestCheckFlankrFindings(t *testing.T) {
-	root := filepath.Join(copyProjects(t, "flankr"), "flankr")
+// TestCheckSampleFindings fixes the three mistakes kept in the sample on
+// purpose, of the kinds found in flankr at 062c15f: a README title
+// differing from its plan's front matter, and two CHANGES.md entries out
+// of order.
+func TestCheckSampleFindings(t *testing.T) {
+	root := filepath.Join(copyProjects(t, "sample"), "sample")
 	code, out, _ := tpt(t, root, "check", "--json")
 	if code != exitProblem {
 		t.Fatalf("exit %d", code)
 	}
-	golden(t, "check_flankr.json", root, out)
+	golden(t, "check_sample.json", root, out)
 }
 
 func TestChangesListMatchesGrep(t *testing.T) {
@@ -74,7 +75,7 @@ func TestChangesListMatchesGrep(t *testing.T) {
 }
 
 func TestGoldenChangesAndCheckJSON(t *testing.T) {
-	root := filepath.Join(copyProjects(t, "flankr"), "flankr")
+	root := filepath.Join(copyProjects(t, "sample"), "sample")
 	code, out, _ := tpt(t, root, "changes", "list", "--json", "--since", "2026-10-27", "--match", "plan 20261027_05")
 	if code != 0 {
 		t.Fatalf("exit %d", code)
