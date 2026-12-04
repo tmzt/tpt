@@ -74,6 +74,11 @@ func TestErrorsCarryTheirLine(t *testing.T) {
 		"related:\n  - {a: 1}":                 3,
 		"title: \"closed\" trailing":           2,
 		"key with space: x":                    2,
+		"covers: >2\n  a":                      2,
+		"covers: |+\n  a":                      2,
+		"covers: > folded":                     2,
+		"covers:\n  - >\n    a":                3,
+		"covers: >\n    a\n  b":                4,
 	}
 	for src, line := range cases {
 		_, err := Parse(strings.Split(src, "\n"), 2)
@@ -84,5 +89,44 @@ func TestErrorsCarryTheirLine(t *testing.T) {
 		if fe.Line != line {
 			t.Fatalf("%q: line %d, want %d (%v)", src, fe.Line, line, fe)
 		}
+	}
+}
+
+func TestBlockScalars(t *testing.T) {
+	d := parse(t, `
+covers: >
+  A modal layer for libcontrols: a persistent
+  ModalState, and its integration
+  into ControlHost.
+folded_strip: >-
+  one
+  two
+
+  new paragraph
+    kept indent
+  back
+literal: |
+  line one
+    indented
+
+  line three
+literal_strip: |-
+  only
+empty: >
+title: after`)
+	for key, want := range map[string]string{
+		"covers":        "A modal layer for libcontrols: a persistent ModalState, and its integration into ControlHost.",
+		"folded_strip":  "one two\nnew paragraph\n  kept indent\nback",
+		"literal":       "line one\n  indented\n\nline three",
+		"literal_strip": "only",
+		"empty":         "",
+		"title":         "after",
+	} {
+		if v := d.Values[key]; v.IsList || v.Scalar != want {
+			t.Errorf("%s: %q, want %q", key, v.Scalar, want)
+		}
+	}
+	if d.Values["title"].Line != 21 {
+		t.Errorf("title line %d", d.Values["title"].Line)
 	}
 }

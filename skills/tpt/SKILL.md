@@ -62,6 +62,10 @@ Never recall an amendment or `CHANGES.md` time from memory:
   order. Exit 1 means errors; fix those you introduced, and report the
   others to the owner rather than fixing them unasked. Warnings exit 0;
   `--strict` makes them exit 1.
+- Front matter is a small YAML subset: `key: value`, double-quoted
+  values, lists of `- ` items, `key: []`, and block values under `key: >`,
+  `>-`, `|` or `|-`. Anything else (flow maps, `>2`, `|+`, block values
+  inside list items) is `FM_PARSE` with its line.
 - `tpt check-agents` checks that `AGENTS.md` starts with the canonical
   rules text, `~/src/rules/rules/CRITICAL_RULES.md`; `--diff` shows how
   each differing section differs.

@@ -4,6 +4,9 @@
 //   - key: value at column 0, key matching [a-z_]+;
 //   - a value is a plain scalar, a double-quoted scalar (\" and \\ escapes,
 //     may span lines), [] for an empty list, or empty followed by a list;
+//   - a key's value may also be a block scalar, > or >- (folded) or | or |-
+//     (literal), on the lines indented below it (CHANGES.md, 2026-12-04
+//     13:30 EST); values are trimmed, so neither form ends in a line break;
 //   - list items start with "- " at any indent above 0 and continue on lines
 //     indented more than their "-", joined with single spaces;
 //   - # comment lines and blank lines are skipped.
@@ -54,6 +57,9 @@ func (e *Error) Error() string { return fmt.Sprintf("line %d: %s", e.Line, e.Msg
 var (
 	keyRE  = regexp.MustCompile(`^([a-z_]+):(?:[ \t]+(.*))?$`)
 	itemRE = regexp.MustCompile(`^([ \t]+)-(?:[ \t]+(.*))?$`)
+	// blockRE is a block scalar's header; > and | with an indentation
+	// indicator or +, and in list items, stay outside the subset.
+	blockRE = regexp.MustCompile(`^[>|]-?$`)
 )
 
 // Parse reads the lines between the two --- lines. first is the file line
@@ -109,6 +115,12 @@ func (p *parser) parse() (*Doc, error) {
 		case rest == "[]":
 			v.IsList = true
 			v.List = []string{}
+		case blockRE.MatchString(rest):
+			s, err := p.block(rest[0] == '>')
+			if err != nil {
+				return nil, err
+			}
+			v.Scalar = s
 		case rest == "":
 			items, err := p.list()
 			if err != nil {
@@ -180,6 +192,64 @@ func (p *parser) scalar(first string, base int) (string, error) {
 		p.i++
 	}
 	return strings.TrimSpace(strings.Join(parts, " ")), nil
+}
+
+// block reads a key's block scalar: the lines after the key indented
+// more than column 0, folded when folded, otherwise literal.
+func (p *parser) block(folded bool) (string, error) {
+	var lines []string // without the block's indent; "" for blank lines
+	ind := -1
+	for p.i < len(p.lines) {
+		line := p.lines[p.i]
+		if strings.TrimSpace(line) == "" {
+			lines = append(lines, "")
+			p.i++
+			continue
+		}
+		k := indent(line)
+		if k == 0 {
+			break
+		}
+		if ind < 0 {
+			ind = k
+		} else if k < ind {
+			return "", p.errf("line indented less than the block scalar's first line: %q", strings.TrimSpace(line))
+		}
+		lines = append(lines, strings.TrimRight(line[ind:], " \t"))
+		p.i++
+	}
+	// Trailing blank lines belong to whatever follows.
+	for len(lines) > 0 && lines[len(lines)-1] == "" {
+		lines = lines[:len(lines)-1]
+		p.i--
+	}
+	if !folded {
+		return strings.TrimSpace(strings.Join(lines, "\n")), nil
+	}
+	var b strings.Builder
+	more := func(l string) bool { return l != "" && indent(l) > 0 }
+	prev, blanks := "", 0
+	for _, l := range lines {
+		if l == "" {
+			blanks++
+			continue
+		}
+		if b.Len() > 0 {
+			switch {
+			case blanks > 0 && !more(prev) && !more(l):
+				b.WriteString(strings.Repeat("\n", blanks))
+			case blanks > 0:
+				b.WriteString(strings.Repeat("\n", blanks+1))
+			case more(prev) || more(l):
+				b.WriteByte('\n')
+			default:
+				b.WriteByte(' ')
+			}
+		}
+		b.WriteString(l)
+		prev, blanks = l, 0
+	}
+	return strings.TrimSpace(b.String()), nil
 }
 
 // quoted reads a double-quoted scalar whose text after the opening quote

@@ -253,7 +253,7 @@ func TestMalformedFrontMatterExits3(t *testing.T) {
 	if err := os.Mkdir(filepath.Join(root, ".git"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	src := "---\ntitle: x\ndate: 2026-10-28\nstatus: |\n  Draft\n---\n# x\n"
+	src := "---\ntitle: x\ndate: 2026-10-28\nstatus: |+\n  Draft\n---\n# x\n"
 	if err := os.WriteFile(filepath.Join(design, "20261028_01_BAD_PLAN.md"), []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
