@@ -158,3 +158,26 @@ in the binary".
   as for the rules link.
 - The rules link is unchanged: it still links to the `~/src/rules`
   checkout, the canonical copy.
+
+## 2026-12-04 13:30 EST — folded and literal block scalars in front matter
+
+Plan: [tpt queries, listing, reading and checking planning documents without changing them](docs/design/20261027_02_TPT_QUERY_PLAN.md)
+
+A departure from decision 5 (the YAML subset), on the owner's instruction
+(2026-12-04): "go ahead with 1-3". 185 values in 91 front matters across
+the owner's projects are written `key: >`, which tpt reported as
+`FM_PARSE`: 55 of the 84 parse errors found.
+
+- A key's value may be a block scalar: `>` or `>-` (folded), `|` or `|-`
+  (literal), with nothing after it on the key's line. It is the lines
+  after the key indented more than column 0, up to the next line that is
+  not; their indent is the first line's, and a non-blank line indented
+  less than that is an error with its line.
+- Folded: lines are joined with single spaces; each blank line between
+  them is a line break; lines indented more than the first keep their
+  extra indent and their line breaks, as in YAML. Literal: the lines as
+  they are, joined with line breaks.
+- tpt trims values as it does other scalars, so no value ends in a line
+  break: `>` and `>-` give the same value, as do `|` and `|-`.
+- Indentation indicators (`>2`), keep chomping (`>+`) and block scalars in
+  list items stay outside the subset: `FM_PARSE` with their line.
