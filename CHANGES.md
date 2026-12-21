@@ -214,3 +214,28 @@ Departures from decision 5 and step 2, on the owner's approval
   `<dir>` with a `docs/design/` and fails on each `FM_PARSE`, so a form of
   front matter tpt cannot read is found before it is in a sample. Other
   problems are logged, not failed. Without `TPT_CORPUS` it is skipped.
+
+## 2026-12-21 16:47 EST — history rewritten without testdata/flankr, before publishing
+
+Plan: [tpt queries, listing, reading and checking planning documents without changing them](docs/design/20261027_02_TPT_QUERY_PLAN.md)
+
+On the owner's instruction (2026-12-21): "go ahead with filter-repo and
+publish, keep private until I change it". The copy of flankr removed by
+the 2026-12-04 18:46 EST entry was still in the history, from the commit
+that added it (step 2 of this plan) on. `git filter-repo --path
+testdata/flankr --invert-paths` removed it from every commit before the
+first push; no commit had been pushed, so none on a shared branch was
+rewritten.
+
+Every commit from step 2 on has a new hash. Commits before it, such as
+`f23d5e3`, which `testdata/README.md` names, keep theirs. The hashes the
+tree plan's Implemented amendment cites, which is frozen, are now:
+
+| Cited | Now | Commit |
+| --- | --- | --- |
+| `0ffa677` | `c63189e` | step 1 of plan 20261113_01, the links between plans and their checks |
+| `82be558` | `d4eab3d` | `CHANGES.md`: plan 20261113_01, step 1 |
+| `87f36ed` | `c9e16ee` | step 2 of plan 20261113_01, `tpt plans tree` |
+| `9395d60` | `6a3ab82` | `CHANGES.md`: plan 20261113_01, step 2 |
+| `ccbdecc` | `873069c` | step 3 of plan 20261113_01, parents and children, and the skill |
+| `3a233c1` | `f290577` | `CHANGES.md`: plan 20261113_01, step 3 |
